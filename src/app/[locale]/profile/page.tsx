@@ -7,6 +7,7 @@ import {
   type LanguagePreference,
 } from "@/components/language-form";
 import { PasswordResetButton } from "@/components/password-reset-button";
+import { PollStatusSummary } from "@/components/poll-status-summary";
 import { type Locale, localizedPath, loginPath, messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { countPollsByStatus } from "@/lib/polls";
@@ -69,12 +70,6 @@ async function ProfileDetails({
     ["password", t.emailPassword],
   ]);
 
-  const tally = [
-    { status: "open", label: t.live },
-    { status: "draft", label: t.drafts },
-    { status: "closed", label: t.closedPolls },
-  ] as const;
-
   const hasPolls = [...(pollCounts?.values() ?? [])].some((n) => n > 0);
 
   return (
@@ -127,16 +122,7 @@ async function ProfileDetails({
             )}
           </div>
           {hasPolls ? (
-            <dl className="grid grid-cols-3 divide-x divide-border rounded-control border border-border">
-              {tally.map(({ status, label }) => (
-                <div key={status} className="flex flex-col gap-1 px-5 py-4">
-                  <dt className="eyebrow">{label}</dt>
-                  <dd className="text-2xl font-semibold tabular-nums">
-                    {pollCounts.get(status)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <PollStatusSummary locale={locale} counts={pollCounts} />
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-control border border-dashed border-border px-5 py-4">
               <p className="text-muted">{t.noPolls}</p>

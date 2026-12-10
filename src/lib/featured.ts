@@ -14,12 +14,12 @@ export const FEATURED_POLLS: FeaturedPoll[] = [
   {
     id: "ai-leading-company",
     question: "Which company do you think is leading the AI race?",
-    options: ["OpenAI", "Anthropic", "Google", "SpaceX", "Other"],
+    options: ["OpenAI", "Anthropic", "Google", "xAI", "Other"],
     optionIcons: [
       "/logos/openai.svg",
       "/logos/anthropic.svg",
       "/logos/google.svg",
-      "/logos/spacex.svg",
+      "/logos/xai.svg",
       "/logos/other-ai.svg",
     ],
   },

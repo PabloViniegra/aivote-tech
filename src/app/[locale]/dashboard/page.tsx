@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CopyLinkButton } from "@/components/copy-link-button";
+import { PollStatusSummary } from "@/components/poll-status-summary";
 import { PublishButton } from "@/components/publish-button";
 import { StatusBadge } from "@/components/results";
 import { localizedPath, loginPath, messages } from "@/lib/i18n";
@@ -9,6 +10,7 @@ import { getLocale } from "@/lib/locale";
 import { pollShareUrl, requestOrigin } from "@/lib/origin";
 import { listPollsByOwner, readTotals } from "@/lib/polls";
 import { getSessionUser } from "@/lib/session";
+import type { PollStatus } from "@/lib/types";
 
 export default async function DashboardPage() {
   const locale = await getLocale();
@@ -17,10 +19,7 @@ export default async function DashboardPage() {
   return (
     <section className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <span className="eyebrow">{t.dashboard}</span>
-          <h1 className="text-3xl font-semibold tracking-tight">{t.myPolls}</h1>
-        </div>
+        <h1 className="text-3xl font-semibold tracking-tight">{t.myPolls}</h1>
         <Link
           href={localizedPath(locale, "/dashboard/new")}
           className="btn-primary"
@@ -48,12 +47,6 @@ async function PollList() {
     year: "numeric",
   });
 
-  const summary = [
-    { status: "open", label: t.live },
-    { status: "draft", label: t.drafts },
-    { status: "closed", label: t.closedPolls },
-  ];
-
   const polls = await listPollsByOwner(user.uid);
 
   if (!polls.length) {
@@ -77,18 +70,15 @@ async function PollList() {
 
   const origin = await requestOrigin();
 
+  const statusCounts = new Map<PollStatus, number>([
+    ["open", polls.filter((p) => p.status === "open").length],
+    ["draft", polls.filter((p) => p.status === "draft").length],
+    ["closed", polls.filter((p) => p.status === "closed").length],
+  ]);
+
   return (
     <div className="flex flex-col gap-6">
-      <dl className="grid grid-cols-3 divide-x divide-border rounded-control border border-border">
-        {summary.map(({ status, label }) => (
-          <div key={status} className="flex flex-col gap-1 px-5 py-4">
-            <dt className="eyebrow">{label}</dt>
-            <dd className="text-2xl font-semibold tabular-nums">
-              {polls.filter((p) => p.status === status).length}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <PollStatusSummary locale={locale} counts={statusCounts} />
       <ul className="flex flex-col divide-y divide-border rounded-control border border-border">
         {polls.map((p) => {
           const total = totals.get(p.id);

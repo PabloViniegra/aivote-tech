@@ -103,8 +103,8 @@ function PollSkeleton({ label }: { label: string }) {
     <div aria-busy className="flex flex-col gap-10">
       <span className="sr-only">{label}</span>
       <div className="flex flex-col gap-3">
-        <div className="h-4 w-40 rounded-control bg-track" />
-        <div className="h-9 w-3/4 rounded-control bg-track" />
+        <div className="h-4 w-40 rounded-control bg-track motion-safe:animate-pulse" />
+        <div className="h-9 w-3/4 rounded-control bg-track motion-safe:animate-pulse" />
       </div>
       <OptionsSkeleton count={3} />
     </div>

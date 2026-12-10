@@ -13,7 +13,8 @@ Web application for running live polls on how developers use AI, featuring a rea
 
 - **Real-time response counter and results**: Tracks total respondents (`aggregates/{pollId}`), per-option vote counts and percentages, and an hourly vote timeline (last 48 hours with a tabular view) updated live via Firestore `onSnapshot`.
 - **Verified voting**: Shareable `/p/[pollId]` links show live results to anyone; voting requires an account with a verified email. Duplicate votes are rejected per user using deterministic document IDs.
-- **Poll management dashboard**: Signed-in creators (`/login`, `/dashboard`) can draft polls with 2 to 10 unique options, publish them (`draft` to `open`), and close them (`open` to `closed`).
+- **Poll management dashboard**: Signed-in creators (`/[locale]/login`, `/[locale]/dashboard`) can draft polls with 2 to 10 unique options, edit or delete drafts, publish them (`draft` to `open`), present live results with a QR code (`/present`), and close them (`open` to `closed`).
+- **Localized routes & profile**: English (`/en`) and Spanish (`/es`) routes with language preference persistence on `/[locale]/profile`.
 - **Server-enforced writes**: All Firestore mutations run through Next.js Server Actions with `firebase-admin`; [firestore.rules](firestore.rules) restricts client access to read-only `aggregates/*`.
 
 ## Prerequisites
@@ -64,7 +65,7 @@ Defined in [package.json](package.json):
 | `pnpm dev` | Start the Next.js development server |
 | `pnpm build` | Create a production build |
 | `pnpm start` | Serve the production build |
-| `pnpm lint` | Run Biome lint and format checks (`biome check`) |
+| `pnpm lint` | Run Biome and Oxlint (`anti-slop`) checks (`biome check && oxlint`) |
 | `pnpm test` | Run unit tests with Node.js 24, with no Firebase setup required |
 | `pnpm format` | Format files in place with Biome (`biome format --write`) |
 | `pnpm seed` | Create the featured AI-usage polls in Firestore (idempotent; `FEATURED_OWNER_UID` sets the owner) |
@@ -74,15 +75,20 @@ Defined in [package.json](package.json):
 ```text
 src/
   app/
-    page.tsx                  # Landing page
-    login/page.tsx            # Creator sign-in
-    dashboard/                # Owner poll list, creation, and management
-    p/[pollId]/page.tsx       # Public voting and live results
-    actions/                  # Server Actions (auth.ts, polls.ts)
-  components/                 # Forms, voting UI, admin controls, live charts
+    [locale]/
+      page.tsx                # Landing page with live featured poll
+      login/page.tsx          # Sign-in
+      register/page.tsx       # Account registration
+      profile/page.tsx        # Account details and language preference
+      dashboard/              # Owner poll list, creation, edit, management, and presentation
+      p/[pollId]/page.tsx     # Public voting and live results
+    actions/                  # Server Actions (auth.ts, polls.ts, profile.ts)
+  components/                 # Forms, voting UI, admin controls, presentation view, live charts
   lib/
-    firebase/                 # Client SDK (client.ts) and Admin SDK (admin.ts)
-    polls.ts                  # Cached poll content and Firestore queries
+    firebase/                 # Client SDK, Auth helpers, and Admin SDK
+    messages/                 # English (en.ts) and Spanish (es.ts) dictionaries
+    polls.ts                  # Server-only Firestore poll queries
+    poll-mutations.ts         # Transactional poll and vote mutations
     session.ts                # __session cookie verification
     use-aggregate.ts          # Real-time Firestore aggregate subscription
     types.ts                  # Shared domain types

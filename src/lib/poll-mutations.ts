@@ -39,7 +39,9 @@ export function updateDraft(
       return { ok: false, message: t.pollNotFound };
     }
 
-    if (poll.status !== "draft") return { ok: false, message: t.onlyDrafts };
+    if (poll.status !== "draft") {
+      return { ok: false, message: t.onlyDraftsEditable };
+    }
 
     transaction.update(db.collection("polls").doc(pollId), {
       question,

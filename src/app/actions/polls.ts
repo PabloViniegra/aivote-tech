@@ -136,7 +136,7 @@ export async function vote(
     // Re-render the page so the server-read prior vote replaces the stale form.
     refresh();
 
-    return { ok: false, message: t.duplicateVote };
+    return { ok: false, message: t.alreadyVoted };
   }
 
   return result;

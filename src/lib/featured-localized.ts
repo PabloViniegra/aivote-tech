@@ -1,6 +1,11 @@
-import { FEATURED_POLLS } from "@/lib/featured";
-import type { Locale } from "@/lib/i18n";
-import type { Poll } from "@/lib/types";
+import { FEATURED_POLLS } from "./featured.ts";
+import type { Locale } from "./i18n.ts";
+import type { Poll } from "./types.ts";
+
+// Previously seeded docs may still hold renamed featured option labels.
+const LEGACY_OPTION_LABELS = new Map<string, ReadonlyMap<number, string>>([
+  ["ai-leading-company", new Map([[3, "SpaceX"]])],
+]);
 
 const spanish = new Map(
   Object.entries({
@@ -17,7 +22,7 @@ const spanish = new Map(
     "ai-leading-company": {
       question:
         "¿Qué empresa crees que está liderando la carrera de la Inteligencia Artificial?",
-      options: ["OpenAI", "Anthropic", "Google", "SpaceX", "Otras"],
+      options: ["OpenAI", "Anthropic", "Google", "xAI", "Otras"],
     },
     "ai-main-task": {
       question:
@@ -78,24 +83,33 @@ export function featuredPolls(locale: Locale) {
 
 export function localizeFeaturedPoll(poll: Poll, locale: Locale): Poll {
   const original = FEATURED_POLLS.find(({ id }) => id === poll.id);
+  const legacyLabels = LEGACY_OPTION_LABELS.get(poll.id);
 
   if (
     !original ||
     original.question !== poll.question ||
     original.options.length !== poll.options.length ||
-    !poll.options.every((option, i) => original.options[i] === option.label)
+    !poll.options.every(
+      (option, i) =>
+        original.options[i] === option.label ||
+        legacyLabels?.get(i) === option.label,
+    )
   )
     return poll;
 
   const translated = locale === "es" ? spanish.get(poll.id) : undefined;
 
-  if (!translated && !original.optionIcons) return poll;
+  const hasLegacyLabel = poll.options.some(
+    (option, i) => original.options[i] !== option.label,
+  );
+
+  if (!translated && !original.optionIcons && !hasLegacyLabel) return poll;
 
   return {
     ...poll,
     question: translated?.question ?? poll.question,
     options: poll.options.map((option, i) => {
-      const label = translated?.options[i] ?? option.label;
+      const label = translated?.options[i] ?? original.options[i];
       const icon = original.optionIcons?.[i] ?? option.icon;
 
       return icon ? { ...option, label, icon } : { ...option, label };

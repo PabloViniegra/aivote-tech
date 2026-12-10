@@ -17,13 +17,7 @@ export default async function LoginPage({
   const t = messages(locale);
 
   return (
-    <AuthShell
-      locale={locale}
-      eyebrow={t.welcome}
-      title={t.signIn}
-      description={t.signInDescription}
-      searchParams={searchParams}
-    >
+    <AuthShell title={t.signIn} description={t.signInDescription}>
       <Suspense fallback={<FormSkeleton label={t.loadingForm} />}>
         <LoginForm searchParams={searchParams} />
       </Suspense>

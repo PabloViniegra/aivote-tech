@@ -9,13 +9,6 @@ export default {
   answerFeatured: "Responder a una encuesta destacada",
   answers: "Respuestas",
   askRoom: "Pregunta al público.",
-  authDraftStep:
-    "Redacta una pregunta de respuesta única con hasta 10 opciones.",
-  authPitch:
-    "Una pregunta, un enlace y resultados a la vista de todo el público.",
-  authShareStep: "Publícala y comparte el enlace con tu público.",
-  authTagline: "Encuestas en directo para eventos de desarrollo",
-  authWatchStep: "Sigue el recuento y los votos por hora en directo.",
   backToPoll: "Volver a la encuesta",
   beFirst: "Aún no hay votos. Elige una respuesta y emite el primero.",
   cancel: "Cancelar",
@@ -49,7 +42,6 @@ export default {
   createYourAccount: "Crea tu cuenta",
   creating: "Creando…",
   creatingAccount: "Creando cuenta…",
-  dashboard: "Panel",
   deleteDraft: "Eliminar borrador",
   deleting: "Eliminando…",
   differentAccount: "Usar otra cuenta",
@@ -57,30 +49,27 @@ export default {
   distribution: "Distribución",
   draft: "Borrador",
   draftDescription:
-    "Las encuestas empiezan como borradores. La pregunta y las opciones quedan fijadas al crear el borrador.",
+    "Las encuestas empiezan como borradores. Puedes editar la pregunta y las opciones hasta que la publiques.",
   drafts: "Borradores",
   draftShareHint:
     "Ya se puede abrir este enlace. Empezará a aceptar votos cuando publiques.",
   duplicate: "Duplicar",
-  duplicateVote: "Ya has votado en esta encuesta.",
   edit: "Editar",
   editDraft: "Editar borrador",
   email: "Correo electrónico",
   emailInUse: "Ya existe una cuenta con este correo. Inicia sesión.",
   emailPassword: "Correo y contraseña",
   enterEmail: "Introduce tu correo electrónico.",
-  enterEmailForReset: "Escribe tu email arriba y vuelve a intentarlo.",
+  enterEmailForReset: "Escribe tu correo arriba y vuelve a intentarlo.",
   enterPassword: "Introduce tu contraseña.",
   exampleQuestion: "¿Con qué frecuencia usas un asistente de IA al programar?",
   exitPresent: "Salir de la presentación",
-  featured: "Destacadas",
   featuredIntro:
     "Inicia sesión para responder. Los resultados son públicos y se actualizan en directo.",
   featuredPoll: "Encuesta destacada",
   featuredTitle: "Cómo se usa la IA en el desarrollo",
   finalResults: "Resultados finales",
   forgotPassword: "¿Olvidaste tu contraseña?",
-  getStarted: "Empieza",
   hide: "Ocultar",
   hidePassword: "Ocultar contraseña",
   home: "Inicio de AIVote",
@@ -131,6 +120,7 @@ export default {
   notOpen: "Esta encuesta aún no está abierta.",
   noVotes: "Aún no hay votos",
   onlyDrafts: "Solo se pueden eliminar borradores.",
+  onlyDraftsEditable: "Solo se pueden editar borradores.",
   openEmailLink:
     "Abre el enlace de confirmación que te enviamos y vuelve a iniciar sesión.",
   openOrResend: "Ábrelo y vuelve aquí, o envía un enlace nuevo abajo.",
@@ -155,7 +145,7 @@ export default {
   passwordRules: "Usa al menos 8 caracteres, con una letra y un número.",
   peak: "máximo",
   pendingEmailLink:
-    "Tu email aún no está confirmado. Usa el enlace que enviamos a",
+    "Tu correo aún no está confirmado. Usa el enlace que enviamos a",
   pickOne: "elige una",
   pickOption: "Elige una opción.",
   poll: "Encuesta",
@@ -176,7 +166,7 @@ export default {
   removeOption: "Quitar la opción",
   resendEmail: "Reenviar correo",
   resetSent:
-    "Si existe una cuenta con ese email, te hemos enviado un enlace para restablecer la contraseña.",
+    "Si existe una cuenta con ese correo, te hemos enviado un enlace para restablecer la contraseña.",
   results: "Resultados",
   resultsError:
     "No se han podido cargar los resultados en directo. Recarga la página para volver a intentarlo.",
@@ -223,8 +213,7 @@ export default {
   statusOpen:
     "La encuesta está abierta. Los resultados se actualizan en directo.",
   submitVote: "Enviar voto",
-  tagline: "Una pregunta, un voto por persona, resultados en tiempo real.",
-  taglineHeading: "Encuestas en directo para eventos de desarrollo",
+  tagline: "Encuestas en directo para charlas, encuentros y sesiones técnicas.",
   tie: "Empate",
   timeline: "Evolución de los votos",
   tooManyAttempts:
@@ -243,9 +232,6 @@ export default {
   voteCounted: "Gracias, tu voto se ha registrado.",
   votePolicy:
     "Cada cuenta verificada puede votar una vez por encuesta. Los resultados son públicos.",
-  voterSignInStep: "Inicia sesión o crea una cuenta.",
-  voterVerifyStep: "Confirma tu email para que cada persona vote una sola vez.",
-  voterVoteStep: "Vota y sigue los resultados en directo.",
   votes: "votos",
   votesHeading: "Votos",
   votesPerHour: "Votos por hora",
@@ -255,7 +241,6 @@ export default {
   waitingToOpen: "Esperando a que se abra la encuesta",
   watchAnswer: "Descubre qué responde.",
   weakPassword: "Elige una contraseña más segura.",
-  welcome: "Te damos la bienvenida",
   wrongAddress: "¿La dirección es incorrecta?",
   youPicked: "Has elegido",
   yourPick: "Tu elección",

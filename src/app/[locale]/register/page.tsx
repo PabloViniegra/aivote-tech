@@ -17,13 +17,7 @@ export default async function RegisterPage({
   const t = messages(locale);
 
   return (
-    <AuthShell
-      locale={locale}
-      eyebrow={t.getStarted}
-      title={t.createYourAccount}
-      description={t.signUpDescription}
-      searchParams={searchParams}
-    >
+    <AuthShell title={t.createYourAccount} description={t.signUpDescription}>
       <Suspense fallback={<FormSkeleton label={t.loadingForm} />}>
         <RegisterForm searchParams={searchParams} />
       </Suspense>

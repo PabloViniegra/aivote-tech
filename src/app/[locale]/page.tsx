@@ -14,7 +14,6 @@ export default async function Home() {
     <div className="flex flex-col gap-24">
       <section className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div className="flex flex-col gap-6">
-          <span className="eyebrow">{t.taglineHeading}</span>
           <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
             {t.askRoom}
             <br />
@@ -55,7 +54,6 @@ export default async function Home() {
         className="grid scroll-mt-20 gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16"
       >
         <div className="flex flex-col gap-2">
-          <span className="eyebrow">{t.featured}</span>
           <h2
             id="featured-title"
             className="text-2xl font-semibold tracking-tight text-balance"

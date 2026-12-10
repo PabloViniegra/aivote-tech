@@ -57,3 +57,15 @@ test("authentication and poll validation return messages for the selected langua
     message: t.questionLengthError,
   });
 });
+
+test("English and Spanish dictionaries share identical keys and Spanish avoids the 'email' anglicism", () => {
+  const enKeys = Object.keys(messages("en")).sort();
+  const esEntries = Object.entries(messages("es"));
+  const esKeys = esEntries.map(([key]) => key).sort();
+
+  assert.deepEqual(esKeys, enKeys);
+
+  const anglicisms = esEntries.filter(([, value]) => /\bemail\b/i.test(value));
+
+  assert.deepEqual(anglicisms, []);
+});

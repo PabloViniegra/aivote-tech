@@ -18,11 +18,10 @@ export default async function NewPollPage({
       <div className="flex flex-col gap-3">
         <Link
           href={localizedPath(locale, "/dashboard")}
-          className="self-start text-sm text-muted hover:text-foreground"
+          className="inline-flex items-center self-start text-sm text-muted hover:text-foreground pointer-coarse:min-h-11"
         >
           ← {t.myPolls}
         </Link>
-        <span className="eyebrow">{t.newPoll}</span>
         <h1 className="text-3xl font-semibold tracking-tight">
           {t.newQuestion}
         </h1>
