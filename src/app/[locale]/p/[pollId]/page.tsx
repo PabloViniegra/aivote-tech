@@ -53,7 +53,7 @@ async function PublicPoll({
     <article className="flex flex-col gap-10">
       <header className="flex flex-col gap-3">
         <span className="eyebrow">
-          {t.poll} · {poll.options.length} {t.optionsLower} · {t.pickOne}
+          {t.poll} · {poll.options.length} {t.optionsLower}
         </span>
         <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
           {poll.question}

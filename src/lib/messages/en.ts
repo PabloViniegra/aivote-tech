@@ -65,6 +65,8 @@ export default {
   exampleQuestion: "How often do you use an AI assistant while coding?",
   exitPresent: "Exit presentation",
   featuredIntro: "Sign in to answer. Results are public and update live.",
+  featuredIntroSignedIn:
+    "Results are public and update live. You can vote once per open poll.",
   featuredPoll: "Featured poll",
   featuredTitle: "How developers use AI",
   finalResults: "Final results",
@@ -142,7 +144,6 @@ export default {
   peak: "peak",
   pendingEmailLink:
     "Your email isn’t confirmed yet. Use the link we sent earlier to",
-  pickOne: "pick one",
   pickOption: "Pick an option.",
   poll: "Poll",
   pollNotFound: "Poll not found.",
@@ -221,6 +222,7 @@ export default {
   verifyToVoteError: "Verify your email to vote.",
   vote: "vote",
   voteCounted: "Thanks, your vote was counted.",
+  voted: "Voted",
   votePolicy:
     "One verified account, one vote per poll. Results stay visible to everyone.",
   votes: "votes",

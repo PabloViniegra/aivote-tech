@@ -1,7 +1,8 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { FEATURED_POLLS } from "@/lib/featured";
 import { localizedPath, loginPath, messages, parseLocale } from "@/lib/i18n";
 import { parsePollDraft } from "@/lib/poll-input";
 import {
@@ -13,6 +14,8 @@ import {
 } from "@/lib/poll-mutations";
 import { getSessionUser } from "@/lib/session";
 import type { ActionState } from "@/lib/types";
+
+const FEATURED_IDS = new Set(FEATURED_POLLS.map((p) => p.id));
 
 export async function createPoll(
   language: string,
@@ -136,7 +139,15 @@ export async function vote(
     // Re-render the page so the server-read prior vote replaces the stale form.
     refresh();
 
+    if (FEATURED_IDS.has(pollId)) {
+      revalidatePath("/[locale]", "page");
+    }
+
     return { ok: false, message: t.alreadyVoted };
+  }
+
+  if (result.ok && FEATURED_IDS.has(pollId)) {
+    revalidatePath("/[locale]", "page");
   }
 
   return result;

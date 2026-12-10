@@ -82,3 +82,24 @@ export async function readVotedOptionId(pollId: string, uid: string) {
   // SAFETY: responses are written only by the vote Server Action with a string optionId; client writes are denied by firestore.rules.
   return snap.exists ? (snap.get("optionId") as string) : null;
 }
+
+export async function readVotedOptionIds(pollIds: string[], uid: string) {
+  if (!pollIds.length) return new Map<string, string>();
+
+  const snaps = await db.getAll(
+    ...pollIds.map((pollId) =>
+      db.collection("responses").doc(responseId(pollId, uid)),
+    ),
+  );
+
+  const voted = new Map<string, string>();
+
+  for (const [i, snap] of snaps.entries()) {
+    if (snap.exists) {
+      // SAFETY: responses are written only by the vote Server Action with a string optionId; client writes are denied by firestore.rules.
+      voted.set(pollIds[i], snap.get("optionId") as string);
+    }
+  }
+
+  return voted;
+}

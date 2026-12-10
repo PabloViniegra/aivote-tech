@@ -66,6 +66,8 @@ export default {
   exitPresent: "Salir de la presentación",
   featuredIntro:
     "Inicia sesión para responder. Los resultados son públicos y se actualizan en directo.",
+  featuredIntroSignedIn:
+    "Los resultados son públicos y se actualizan en directo. Puedes votar una vez por encuesta abierta.",
   featuredPoll: "Encuesta destacada",
   featuredTitle: "Cómo se usa la IA en el desarrollo",
   finalResults: "Resultados finales",
@@ -146,7 +148,6 @@ export default {
   peak: "máximo",
   pendingEmailLink:
     "Tu correo aún no está confirmado. Usa el enlace que enviamos a",
-  pickOne: "elige una",
   pickOption: "Elige una opción.",
   poll: "Encuesta",
   pollNotFound: "No se ha encontrado la encuesta.",
@@ -230,6 +231,7 @@ export default {
   verifyToVoteError: "Verifica tu correo para votar.",
   vote: "voto",
   voteCounted: "Gracias, tu voto se ha registrado.",
+  voted: "Votada",
   votePolicy:
     "Cada cuenta verificada puede votar una vez por encuesta. Los resultados son públicos.",
   votes: "votos",

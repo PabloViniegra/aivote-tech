@@ -10,10 +10,12 @@ export function FeaturedPollRow({
   pollId,
   question,
   optionCount,
+  voted = false,
 }: {
   pollId: string;
   question: string;
   optionCount: number;
+  voted?: boolean;
 }) {
   const locale = useLocale();
   const t = messages(locale);
@@ -29,6 +31,11 @@ export function FeaturedPollRow({
         {question}
       </span>
       <span className="flex items-center gap-4 text-muted">
+        {voted && (
+          <span className="rounded-pill border border-signal/40 px-2.5 py-0.5 text-xs text-signal">
+            {t.voted}
+          </span>
+        )}
         {data ? (
           <>
             <StatusBadge status={data.status} total={data.total} />
