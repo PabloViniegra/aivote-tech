@@ -9,8 +9,8 @@ import {
   insertPoll,
   recordVote,
   transitionPoll,
+  updateDraft,
 } from "@/lib/poll-mutations";
-import { readPoll } from "@/lib/polls";
 import { getSessionUser } from "@/lib/session";
 import type { ActionState } from "@/lib/types";
 
@@ -30,6 +30,40 @@ export async function createPoll(
   if (!draft.ok) return draft;
 
   const pollId = await insertPoll(user.uid, draft.question, draft.labels);
+
+  if (formData.get("intent") === "publish") {
+    // The draft already exists; a failed publish must still land on it, or a retry would create a duplicate.
+    await transitionPoll(pollId, user.uid, "open", locale).catch(() => null);
+  }
+
+  redirect(localizedPath(locale, `/dashboard/${pollId}`));
+}
+
+export async function updatePoll(
+  language: string,
+  pollId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const user = await getSessionUser();
+
+  const locale = parseLocale(language);
+
+  if (!user) redirect(loginPath(locale, `/dashboard/${pollId}/edit`));
+
+  const draft = parsePollDraft(formData, locale);
+
+  if (!draft.ok) return draft;
+
+  const result = await updateDraft(
+    pollId,
+    user.uid,
+    draft.question,
+    draft.labels,
+    locale,
+  );
+
+  if (!result.ok) return result;
 
   redirect(localizedPath(locale, `/dashboard/${pollId}`));
 }
@@ -76,31 +110,6 @@ export async function deletePoll(
   if (!result.ok) return result;
 
   redirect(localizedPath(locale, "/dashboard"));
-}
-
-export async function duplicatePoll(
-  pollId: string,
-  language: string,
-): Promise<ActionState> {
-  const locale = parseLocale(language);
-  const t = messages(locale);
-  const user = await getSessionUser();
-
-  if (!user) return { ok: false, message: t.signInAgainError };
-
-  const poll = await readPoll(pollId);
-
-  if (!poll || poll.ownerId !== user.uid) {
-    return { ok: false, message: t.pollNotFound };
-  }
-
-  const copyId = await insertPoll(
-    user.uid,
-    poll.question,
-    poll.options.map((o) => o.label),
-  );
-
-  redirect(localizedPath(locale, `/dashboard/${copyId}`));
 }
 
 export async function vote(

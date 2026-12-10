@@ -31,7 +31,7 @@ export function FeaturedPollRow({
       <span className="flex items-center gap-4 text-muted">
         {data ? (
           <>
-            <StatusBadge status={data.status} />
+            <StatusBadge status={data.status} total={data.total} />
             <span className="font-mono text-xs tabular-nums">
               {data.total} {data.total === 1 ? t.vote : t.votes}
             </span>

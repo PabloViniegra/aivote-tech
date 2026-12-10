@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   type KeyboardEvent,
   startTransition,
@@ -7,30 +8,77 @@ import {
   useRef,
   useState,
 } from "react";
-import { createPoll } from "@/app/actions/polls";
+import { createPoll, updatePoll } from "@/app/actions/polls";
 import { FormError } from "@/components/form-error";
 import { useLocale } from "@/components/locale-provider";
 import { LETTERS } from "@/components/vote-poll";
-import { messages } from "@/lib/i18n";
+import { localizedPath, messages } from "@/lib/i18n";
 import { parsePollDraft } from "@/lib/poll-input";
 
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 10;
+const MAX_QUESTION = 200;
 
-export function CreatePollForm() {
+type PollDraft = { question: string; labels: string[] };
+
+type PollFormProps =
+  | { pollId?: never; initial?: PollDraft }
+  | { pollId: string; initial: PollDraft };
+
+export function PollForm({ pollId, initial }: PollFormProps) {
   const locale = useLocale();
   const t = messages(locale);
 
   const [state, action, pending] = useActionState(
-    createPoll.bind(null, locale),
+    pollId
+      ? updatePoll.bind(null, locale, pollId)
+      : createPoll.bind(null, locale),
     null,
   );
 
-  const [clientError, setClientError] = useState<string | null>(null);
-  const error = clientError ?? (state && !state.ok ? state.message : null);
+  const [publishing, setPublishing] = useState(false);
+
+  const [questionLength, setQuestionLength] = useState(
+    initial?.question.length ?? 0,
+  );
+
+  const [clientError, setClientError] = useState<{
+    field: "question" | "options";
+    message: string;
+  } | null>(null);
+
+  const [duplicates, setDuplicates] = useState<number[]>([]);
+  const serverError = state && !state.ok ? state.message : null;
+
+  const questionError =
+    clientError?.field === "question" ? clientError.message : null;
+
+  const optionsError =
+    clientError?.field === "options"
+      ? clientError.message
+      : duplicates.length
+        ? t.optionUniqueError
+        : null;
+
+  const findDuplicates = (form: HTMLFormElement, removed?: number) => {
+    const values = [
+      ...form.querySelectorAll<HTMLInputElement>('input[name="option"]'),
+    ].flatMap((input, i) =>
+      i === removed ? [] : [input.value.trim().toLowerCase()],
+    );
+
+    setDuplicates(
+      values.flatMap((v, i) =>
+        v && values.indexOf(v) !== values.lastIndexOf(v) ? [i] : [],
+      ),
+    );
+  };
 
   const [rows, setRows] = useState(() =>
-    Array.from({ length: MIN_OPTIONS }, (_, i) => i),
+    Array.from(
+      { length: Math.max(MIN_OPTIONS, initial?.labels.length ?? 0) },
+      (_, i) => i,
+    ),
   );
 
   const focusRow = useRef<number | null>(null);
@@ -72,12 +120,22 @@ export function CreatePollForm() {
       onSubmit={(e) => {
         // Submitting manually skips React's automatic form reset, so a rejected draft keeps its text.
         e.preventDefault();
-        const formData = new FormData(e.currentTarget);
+
+        const submitter =
+          e.nativeEvent instanceof SubmitEvent ? e.nativeEvent.submitter : null;
+
+        const formData = new FormData(e.currentTarget, submitter);
         const draft = parsePollDraft(formData, locale);
 
-        setClientError(draft.ok ? null : draft.message);
+        setClientError(draft.ok ? null : draft);
+
+        setPublishing(formData.get("intent") === "publish");
 
         if (draft.ok) startTransition(() => action(formData));
+      }}
+      onInput={(e) => {
+        setClientError(null);
+        findDuplicates(e.currentTarget);
       }}
       className="flex flex-col gap-8"
     >
@@ -89,13 +147,22 @@ export function CreatePollForm() {
           id="question"
           name="question"
           required
-          maxLength={200}
+          maxLength={MAX_QUESTION}
           rows={2}
+          defaultValue={initial?.question}
           placeholder={t.exampleQuestion}
           onKeyDown={submitOnModEnter}
+          onInput={(e) => setQuestionLength(e.currentTarget.value.length)}
+          aria-invalid={questionError ? true : undefined}
+          aria-describedby="question-hint"
           className="field resize-none text-lg"
         />
-        <p className="text-xs text-muted">{t.questionLimit}</p>
+        <p id="question-hint" className="flex gap-4 text-xs text-muted">
+          {questionError && <span className="text-alert">{questionError}</span>}
+          <span className="ms-auto font-mono tabular-nums">
+            {questionLength}/{MAX_QUESTION}
+          </span>
+        </p>
       </div>
 
       <fieldset className="flex flex-col gap-2">
@@ -117,7 +184,10 @@ export function CreatePollForm() {
               name="option"
               required={i < MIN_OPTIONS}
               maxLength={100}
+              defaultValue={initial?.labels[id]}
               aria-label={`${t.option} ${i + 1}`}
+              aria-invalid={duplicates.includes(i) ? true : undefined}
+              aria-describedby={optionsError ? "options-error" : undefined}
               onKeyDown={(e) => onOptionKeyDown(e, i)}
               ref={(el) => {
                 if (el && focusRow.current === id) {
@@ -130,7 +200,12 @@ export function CreatePollForm() {
             {rows.length > MIN_OPTIONS && (
               <button
                 type="button"
-                onClick={() => setRows((r) => r.filter((x) => x !== id))}
+                onClick={(e) => {
+                  const form = e.currentTarget.form;
+
+                  if (form) findDuplicates(form, i);
+                  setRows((r) => r.filter((x) => x !== id));
+                }}
                 aria-label={`${t.removeOption} ${i + 1}`}
                 className="grid size-9 shrink-0 place-items-center rounded-control text-muted hover:bg-track hover:text-foreground pointer-coarse:size-11"
               >
@@ -154,15 +229,44 @@ export function CreatePollForm() {
             {t.addOption}
           </button>
         )}
+        {optionsError && (
+          <p id="options-error" role="alert" className="text-sm text-alert">
+            {optionsError}
+          </p>
+        )}
       </fieldset>
 
-      {error && <FormError message={error} />}
+      {serverError && <FormError message={serverError} />}
 
-      <div className="flex items-center gap-4 border-t border-border pt-6">
-        <button type="submit" disabled={pending} className="btn-primary">
-          {pending ? t.creating : t.createDraft}
-        </button>
-        <p className="text-sm text-muted">{t.publishNext}</p>
+      <div className="flex flex-wrap items-center gap-3 border-t border-border pt-6">
+        {pollId ? (
+          <>
+            <button type="submit" disabled={pending} className="btn-primary">
+              {pending ? t.saving : t.saveChanges}
+            </button>
+            <Link
+              href={localizedPath(locale, `/dashboard/${pollId}`)}
+              className="btn-secondary"
+            >
+              {t.cancel}
+            </Link>
+          </>
+        ) : (
+          <>
+            <button
+              type="submit"
+              name="intent"
+              value="publish"
+              disabled={pending}
+              className="btn-primary"
+            >
+              {pending && publishing ? t.publishing : t.createAndPublish}
+            </button>
+            <button type="submit" disabled={pending} className="btn-secondary">
+              {pending && !publishing ? t.creating : t.saveAsDraft}
+            </button>
+          </>
+        )}
       </div>
     </form>
   );

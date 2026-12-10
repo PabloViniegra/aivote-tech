@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CopyLinkButton } from "@/components/copy-link-button";
+import { PublishButton } from "@/components/publish-button";
 import { StatusBadge } from "@/components/results";
 import { localizedPath, loginPath, messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -101,7 +102,7 @@ async function PollList() {
                 href={localizedPath(locale, `/dashboard/${p.id}`)}
                 className="group flex min-w-0 flex-1 flex-col gap-1"
               >
-                <span className="truncate font-medium group-hover:underline">
+                <span className="line-clamp-2 font-medium text-pretty group-hover:underline">
                   {p.question}
                 </span>
                 <span className="font-mono text-xs text-muted tabular-nums">
@@ -113,6 +114,15 @@ async function PollList() {
               </Link>
               <div className="flex shrink-0 flex-wrap items-center gap-3">
                 <StatusBadge status={p.status} />
+                {p.status === "draft" && <PublishButton pollId={p.id} />}
+                {p.status === "open" && (
+                  <Link
+                    href={localizedPath(locale, `/dashboard/${p.id}/present`)}
+                    className="btn-secondary text-sm"
+                  >
+                    {t.present}
+                  </Link>
+                )}
                 <CopyLinkButton url={pollShareUrl(origin, p.id)} />
               </div>
             </li>

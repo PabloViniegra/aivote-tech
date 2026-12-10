@@ -53,6 +53,7 @@ test("authentication and poll validation return messages for the selected langua
   );
   assert.deepEqual(parsePollDraft(new FormData(), locale), {
     ok: false,
+    field: "question",
     message: t.questionLengthError,
   });
 });

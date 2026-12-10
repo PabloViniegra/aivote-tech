@@ -1,6 +1,7 @@
 import { io } from "next/cache";
+import Link from "next/link";
 import { localizeFeaturedPoll } from "@/lib/featured-localized";
-import { type Locale, messages } from "@/lib/i18n";
+import { type Locale, localizedPath, messages } from "@/lib/i18n";
 import { readPoll } from "@/lib/polls";
 
 export async function PollContext({
@@ -30,7 +31,16 @@ export async function PollContext({
       <p className="font-medium text-pretty">{poll.question}</p>
       {pick && (
         <p className="text-sm text-muted">
-          {t.yourPick}: “{pick.label}”
+          {t.yourPick}: “{pick.label}” ·{" "}
+          <Link
+            href={localizedPath(
+              locale,
+              `/p/${poll.id}?choice=${encodeURIComponent(pick.id)}`,
+            )}
+            className="text-foreground underline underline-offset-2 hover:no-underline"
+          >
+            {t.changePick}
+          </Link>
         </p>
       )}
     </div>

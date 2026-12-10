@@ -23,6 +23,33 @@ export async function insertPoll(
   return ref.id;
 }
 
+export function updateDraft(
+  pollId: string,
+  ownerId: string,
+  question: string,
+  labels: string[],
+  locale: Locale,
+) {
+  const t = messages(locale);
+
+  return db.runTransaction(async (transaction) => {
+    const poll = await readPoll(pollId, transaction);
+
+    if (!poll || poll.ownerId !== ownerId) {
+      return { ok: false, message: t.pollNotFound };
+    }
+
+    if (poll.status !== "draft") return { ok: false, message: t.onlyDrafts };
+
+    transaction.update(db.collection("polls").doc(pollId), {
+      question,
+      options: labels.map((label, i) => ({ id: `o${i}`, label })),
+    });
+
+    return { ok: true, message: "" };
+  });
+}
+
 export function deleteDraft(pollId: string, ownerId: string, locale: Locale) {
   const t = messages(locale);
 

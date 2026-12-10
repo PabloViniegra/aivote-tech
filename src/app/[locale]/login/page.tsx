@@ -22,6 +22,7 @@ export default async function LoginPage({
       eyebrow={t.welcome}
       title={t.signIn}
       description={t.signInDescription}
+      searchParams={searchParams}
     >
       <Suspense fallback={<FormSkeleton label={t.loadingForm} />}>
         <LoginForm searchParams={searchParams} />

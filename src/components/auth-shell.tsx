@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 import { type Locale, messages } from "@/lib/i18n";
 
 export function AuthShell({
@@ -6,16 +6,17 @@ export function AuthShell({
   eyebrow,
   title,
   description,
+  searchParams,
   children,
 }: {
   locale: Locale;
   eyebrow: string;
   title: string;
   description: string;
+  searchParams: Promise<{ next?: string | string[] }>;
   children: ReactNode;
 }) {
   const t = messages(locale);
-  const steps = [t.authDraftStep, t.authShareStep, t.authWatchStep];
 
   return (
     <div className="grid gap-12 lg:grid-cols-[1fr_minmax(0,var(--container-auth))] lg:gap-20">
@@ -26,16 +27,9 @@ export function AuthShell({
             {t.authPitch}
           </p>
         </div>
-        <ol className="flex flex-col divide-y divide-border border-y border-border">
-          {steps.map((step, i) => (
-            <li key={step} className="flex gap-4 py-4 text-sm">
-              <span className="font-mono text-muted tabular-nums">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              {step}
-            </li>
-          ))}
-        </ol>
+        <Suspense>
+          <AuthSteps locale={locale} searchParams={searchParams} />
+        </Suspense>
       </aside>
       <section className="mx-auto flex w-full max-w-auth flex-col gap-8">
         <div className="flex flex-col gap-2">
@@ -46,6 +40,35 @@ export function AuthShell({
         {children}
       </section>
     </div>
+  );
+}
+
+async function AuthSteps({
+  locale,
+  searchParams,
+}: {
+  locale: Locale;
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const t = messages(locale);
+  const { next } = await searchParams;
+  const nextPath = Array.isArray(next) ? next[0] : next;
+
+  const steps = nextPath?.startsWith("/p/")
+    ? [t.voterSignInStep, t.voterVerifyStep, t.voterVoteStep]
+    : [t.authDraftStep, t.authShareStep, t.authWatchStep];
+
+  return (
+    <ol className="flex flex-col divide-y divide-border border-y border-border">
+      {steps.map((step, i) => (
+        <li key={step} className="flex gap-4 py-4 text-sm">
+          <span className="font-mono text-muted tabular-nums">
+            {String(i + 1).padStart(2, "0")}
+          </span>
+          {step}
+        </li>
+      ))}
+    </ol>
   );
 }
 

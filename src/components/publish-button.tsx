@@ -1,0 +1,41 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { publishPoll } from "@/app/actions/polls";
+import { useLocale } from "@/components/locale-provider";
+import { messages } from "@/lib/i18n";
+
+export function PublishButton({ pollId }: { pollId: string }) {
+  const locale = useLocale();
+  const t = messages(locale);
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <>
+      {error && (
+        <p role="alert" className="text-xs text-alert">
+          {error}
+        </p>
+      )}
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() =>
+          startTransition(async () => {
+            const result = await publishPoll(pollId, locale);
+
+            setError(result?.ok ? null : (result?.message ?? null));
+
+            if (result?.ok) router.refresh();
+          })
+        }
+        className="btn-secondary text-sm"
+      >
+        {pending ? t.publishing : t.publish}
+      </button>
+    </>
+  );
+}

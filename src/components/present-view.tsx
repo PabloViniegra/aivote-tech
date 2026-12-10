@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { closePoll, publishPoll } from "@/app/actions/polls";
 import { useLocale } from "@/components/locale-provider";
 import { QrCode } from "@/components/qr-code";
 import { Distribution, StatusBadge } from "@/components/results";
 import { LETTERS } from "@/components/vote-poll";
 import { localizedPath, messages } from "@/lib/i18n";
-import type { PollOption } from "@/lib/types";
+import type { ActionState, PollOption } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
 
 export function PresentView({
@@ -27,35 +28,110 @@ export function PresentView({
   const router = useRouter();
   const agg = useAggregate(pollId);
   const back = localizedPath(locale, `/dashboard/${pollId}`);
+  const [confirming, setConfirming] = useState(false);
+  const [result, setResult] = useState<ActionState>(null);
+  const [pending, startTransition] = useTransition();
+
+  const run = (fn: typeof publishPoll) =>
+    startTransition(async () => {
+      const next = await fn(pollId, locale);
+
+      setResult(next);
+      setConfirming(false);
+    });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") router.push(back);
+      if (e.key !== "Escape") return;
+
+      if (confirming) setConfirming(false);
+      else router.push(back);
     };
 
     window.addEventListener("keydown", onKey);
 
     return () => window.removeEventListener("keydown", onKey);
-  }, [router, back]);
+  }, [router, back, confirming]);
+
+  // The stage overlays the site chrome, which must not stay reachable by Tab behind it.
+  useEffect(() => {
+    const chrome = document.querySelectorAll<HTMLElement>(
+      'body > a[href="#main"], body > header, body > footer',
+    );
+
+    for (const el of chrome) el.inert = true;
+
+    return () => {
+      for (const el of chrome) el.inert = false;
+    };
+  }, []);
 
   const data = agg.kind === "ready" ? agg.data : null;
-  const status = data?.status ?? "draft";
+  const status = data?.status ?? (agg.kind === "missing" ? "draft" : null);
   const closed = status === "closed";
 
   return (
     <div className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-background">
       <div className="flex items-center justify-between gap-4 border-b border-border px-[4vw] py-4">
         <div className="flex items-center gap-4">
-          <StatusBadge status={status} />
+          {status && <StatusBadge status={status} total={data?.total} />}
           {data && (
             <p className="font-mono text-lg tabular-nums">
               {data.total} {data.total === 1 ? t.vote : t.votes}
             </p>
           )}
         </div>
-        <Link href={back} className="btn-secondary text-sm">
-          {t.exitPresent}
-        </Link>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {result && !result.ok && (
+            <p role="alert" className="text-sm text-alert">
+              {result.message}
+            </p>
+          )}
+          {status === "draft" && (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => run(publishPoll)}
+              className="btn-primary text-sm"
+            >
+              {pending ? t.publishing : t.publish}
+            </button>
+          )}
+          {status === "open" &&
+            (confirming ? (
+              <>
+                <span className="text-sm font-medium">{t.confirmClose}</span>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => setConfirming(false)}
+                  className="btn-secondary text-sm"
+                >
+                  {t.cancel}
+                </button>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => run(closePoll)}
+                  className="btn-primary text-sm"
+                >
+                  {pending ? t.closing : t.confirmCloseAction}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirming(true)}
+                className="btn-secondary text-sm"
+              >
+                {t.close}
+              </button>
+            ))}
+          <Link href={back} className="btn-secondary text-sm">
+            {t.exitPresent}
+            <kbd className="font-mono text-xs text-muted">Esc</kbd>
+          </Link>
+        </div>
       </div>
 
       <div className="grid flex-1 items-center gap-12 px-[4vw] py-[5vh] lg:grid-cols-[minmax(0,1fr)_auto]">

@@ -34,6 +34,7 @@ test("a draft rejects blank and oversized questions", () => {
   for (const question of ["  ", "?".repeat(201)]) {
     assert.deepEqual(parsePollDraft(draftForm(question, "Yes", "No")), {
       ok: false,
+      field: "question",
       message: "Question must be 1–200 characters.",
     });
   }
@@ -48,6 +49,7 @@ test("a draft accepts ten options and rejects eleven", () => {
   assert.equal(parsePollDraft(draftForm("Use AI?", ...options)).ok, true);
   assert.deepEqual(parsePollDraft(draftForm("Use AI?", ...options, "Other")), {
     ok: false,
+    field: "options",
     message: "Add between 2 and 10 options.",
   });
 });
@@ -55,6 +57,7 @@ test("a draft accepts ten options and rejects eleven", () => {
 test("a draft requires two nonblank options", () => {
   assert.deepEqual(parsePollDraft(draftForm("Use AI?", "Yes", " ")), {
     ok: false,
+    field: "options",
     message: "Add between 2 and 10 options.",
   });
 });
@@ -65,6 +68,7 @@ test("an option can contain 100 characters but cannot contain 101", () => {
   assert.equal(parsePollDraft(draftForm("Use AI?", label, "No")).ok, true);
   assert.deepEqual(parsePollDraft(draftForm("Use AI?", `${label}A`, "No")), {
     ok: false,
+    field: "options",
     message: "Options must be at most 100 characters.",
   });
 });
@@ -72,6 +76,7 @@ test("an option can contain 100 characters but cannot contain 101", () => {
 test("a draft rejects options that differ only in case or surrounding whitespace", () => {
   assert.deepEqual(parsePollDraft(draftForm("Use AI?", " Daily", "daily ")), {
     ok: false,
+    field: "options",
     message: "Options must be unique.",
   });
 });

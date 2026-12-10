@@ -68,7 +68,7 @@ export default async function RootLayout({
           <footer className="border-t border-border">
             <div className="mx-auto flex w-full max-w-wide flex-wrap items-center justify-between gap-2 px-6 py-6 text-sm text-muted">
               <Logo />
-              <p>{t.tagline}</p>
+              <p className="text-pretty">{t.tagline}</p>
               <Suspense>
                 <LanguageLink />
               </Suspense>

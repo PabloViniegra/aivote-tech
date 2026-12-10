@@ -152,3 +152,24 @@ body {
 @utility animate-rise {
   animation: rise 240ms var(--ease-telemetry) both;
 }
+
+@keyframes flash {
+  from {
+    background-color: color-mix(in oklab, var(--signal) 14%, transparent);
+  }
+}
+
+@utility animate-flash {
+  animation: flash 1600ms var(--ease-telemetry);
+}
+
+@keyframes beat {
+  40% {
+    transform: scale(1.8);
+    opacity: 0.6;
+  }
+}
+
+@utility animate-beat {
+  animation: beat 600ms var(--ease-telemetry);
+}

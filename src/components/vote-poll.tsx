@@ -2,10 +2,20 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { startTransition, useActionState, useEffect, useState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { vote } from "@/app/actions/polls";
 import { useLocale } from "@/components/locale-provider";
-import { Distribution, StatusBadge } from "@/components/results";
+import {
+  Distribution,
+  StatusBadge,
+  TotalAnnouncer,
+} from "@/components/results";
 import { localizedPath, loginPath, messages } from "@/lib/i18n";
 import type { PollOption } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
@@ -37,6 +47,21 @@ export function VotePoll({
     vote.bind(null, pollId, locale),
     null,
   );
+
+  const resultsRef = useRef<HTMLElement>(null);
+
+  // On phones the results sit below the fold, so the confirmed vote would otherwise land off-screen.
+  useEffect(() => {
+    const results = resultsRef.current;
+
+    if (!state?.ok || !results) return;
+
+    if (results.getBoundingClientRect().top > window.innerHeight * 0.6) {
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      results.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    }
+  }, [state]);
 
   if (agg.kind === "loading") {
     return (
@@ -108,7 +133,23 @@ export function VotePoll({
           }}
           className="flex flex-col gap-5"
         >
-          <fieldset className="flex flex-col gap-2" disabled={pending}>
+          <fieldset
+            className="flex flex-col gap-2"
+            disabled={pending}
+            onKeyDown={(e) => {
+              if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+              const index = LETTERS.indexOf(e.key.toUpperCase());
+              const option = options[index];
+
+              if (e.key.length !== 1 || !option) return;
+
+              setSelected(option.id);
+              e.currentTarget
+                .querySelectorAll<HTMLInputElement>('input[name="optionId"]')
+                [index]?.focus();
+            }}
+          >
             <legend className="sr-only">{t.answers}</legend>
             {options.map((o, i) => (
               <label
@@ -133,6 +174,12 @@ export function VotePoll({
                 <span className="flex-1">{o.label}</span>
               </label>
             ))}
+            <p
+              aria-hidden
+              className="hidden text-xs text-muted pointer-fine:block"
+            >
+              {t.pressKeys} A–{LETTERS[options.length - 1]}
+            </p>
           </fieldset>
           <div className="flex flex-wrap items-center gap-4">
             <button
@@ -189,7 +236,11 @@ export function VotePoll({
         </p>
       )}
 
-      <section aria-labelledby="results" className="flex flex-col gap-5">
+      <section
+        ref={resultsRef}
+        aria-labelledby="results"
+        className="flex scroll-mt-24 flex-col gap-5"
+      >
         <div className="flex items-end justify-between gap-4 border-b border-border pb-3">
           <div className="flex flex-col gap-1">
             <span className="eyebrow">{t.results}</span>
@@ -198,9 +249,26 @@ export function VotePoll({
               {data.total === 1 ? t.vote : t.votes}
             </h2>
           </div>
-          <StatusBadge status={data.status} />
+          <StatusBadge status={data.status} total={data.total} />
         </div>
-        <Distribution options={options} data={data} highlightId={votedId} />
+        {voted || data.status === "closed" ? (
+          <Distribution
+            options={options}
+            data={data}
+            highlightId={votedId}
+            fresh={state?.ok === true}
+          />
+        ) : (
+          <details>
+            <summary className="cursor-pointer text-sm text-muted hover:text-foreground pointer-coarse:py-2">
+              {t.showResults}
+            </summary>
+            <div className="mt-4">
+              <Distribution options={options} data={data} />
+            </div>
+          </details>
+        )}
+        <TotalAnnouncer total={data.total} />
       </section>
     </div>
   );

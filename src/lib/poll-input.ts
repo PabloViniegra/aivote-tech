@@ -13,17 +13,23 @@ export function parsePollDraft(formData: FormData, locale: Locale = "en") {
   if (!question || question.length > 200) {
     return {
       ok: false,
+      field: "question",
       message: t.questionLengthError,
     } as const;
   }
 
   if (labels.length < 2 || labels.length > 10) {
-    return { ok: false, message: t.optionCountError } as const;
+    return {
+      ok: false,
+      field: "options",
+      message: t.optionCountError,
+    } as const;
   }
 
   if (labels.some((label) => label.length > 100)) {
     return {
       ok: false,
+      field: "options",
       message: t.optionLengthError,
     } as const;
   }
@@ -31,7 +37,11 @@ export function parsePollDraft(formData: FormData, locale: Locale = "en") {
   if (
     new Set(labels.map((label) => label.toLowerCase())).size !== labels.length
   ) {
-    return { ok: false, message: t.optionUniqueError } as const;
+    return {
+      ok: false,
+      field: "options",
+      message: t.optionUniqueError,
+    } as const;
   }
 
   return { ok: true, question, labels } as const;

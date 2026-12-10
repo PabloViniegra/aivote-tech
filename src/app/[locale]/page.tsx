@@ -18,7 +18,7 @@ export default async function Home() {
           <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
             {t.askRoom}
             <br />
-            <span className="text-muted">{t.watchAnswer}</span>
+            <span className="font-normal">{t.watchAnswer}</span>
           </h1>
           <p className="max-w-lg text-lg text-pretty text-muted">
             {t.homeIntro}

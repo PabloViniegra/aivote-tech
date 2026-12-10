@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { messages } from "@/lib/i18n";
 import type { Aggregate, PollOption, PollStatus } from "@/lib/types";
@@ -31,11 +31,13 @@ export function Distribution({
   options,
   data,
   highlightId = null,
+  fresh = false,
   size = "default",
 }: {
   options: PollOption[];
   data: Aggregate;
   highlightId?: string | null;
+  fresh?: boolean;
   size?: "default" | "stage";
 }) {
   const locale = useLocale();
@@ -54,7 +56,7 @@ export function Distribution({
         return (
           <li
             key={o.id}
-            className={`flex flex-col ${stage ? "gap-3" : "gap-1.5"}`}
+            className={`flex flex-col ${stage ? "gap-3" : "gap-1.5"} ${mine && fresh ? "-mx-2 rounded-control px-2 py-1 -my-1 motion-safe:animate-flash" : ""}`}
           >
             <div
               className={`flex items-baseline justify-between gap-4 ${stage ? "text-[clamp(1.25rem,2.4vw,2.25rem)] leading-tight" : ""}`}
@@ -93,7 +95,39 @@ export function Distribution({
   );
 }
 
-export function StatusBadge({ status }: { status: PollStatus }) {
+export function TotalAnnouncer({ total }: { total: number }) {
+  const t = messages(useLocale());
+  const [announced, setAnnounced] = useState(total);
+  const latest = useRef(total);
+  const stale = total !== announced;
+
+  useEffect(() => {
+    latest.current = total;
+  }, [total]);
+
+  // Throttled rather than debounced, so a steady stream of votes still gets announced.
+  useEffect(() => {
+    if (!stale) return;
+
+    const id = setTimeout(() => setAnnounced(latest.current), 5000);
+
+    return () => clearTimeout(id);
+  }, [stale]);
+
+  return (
+    <output aria-live="polite" className="sr-only">
+      {announced} {announced === 1 ? t.vote : t.votes}
+    </output>
+  );
+}
+
+export function StatusBadge({
+  status,
+  total,
+}: {
+  status: PollStatus;
+  total?: number;
+}) {
   const locale = useLocale();
   const t = messages(locale);
 
@@ -101,8 +135,9 @@ export function StatusBadge({ status }: { status: PollStatus }) {
     return (
       <span className="flex items-center gap-2 rounded-pill border border-border px-3 py-1 text-sm">
         <span
+          key={total}
           aria-hidden
-          className="size-2 rounded-pill bg-signal motion-safe:animate-pulse"
+          className="size-2 rounded-pill bg-signal motion-safe:animate-beat"
         />
         {t.live}
       </span>

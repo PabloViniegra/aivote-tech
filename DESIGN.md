@@ -25,6 +25,12 @@ typography:
     fontWeight: 600
     lineHeight: 1.11
     letterSpacing: "-0.025em"
+  hero-display:
+    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, sans-serif"
+    fontSize: "3.75rem"
+    fontWeight: 600
+    lineHeight: 1.05
+    letterSpacing: "-0.025em"
   headline:
     fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, sans-serif"
     fontSize: "1.5rem"
@@ -114,7 +120,7 @@ components:
 <!-- impeccable:design-map -->
 Name: AIVote
 Colors: primary: signal-blue #2563eb; neutral: paper-white #ffffff; semantic: alert-red #b91c1c; primary: signal-blue-hover #1e40af; primary: signal-blue-dark #60a5fa (+11 more in the sidecar)
-Fonts: Geist (display, headline, title, body, label, caption)
+Fonts: Geist (display, hero-display, headline, title, body, label, caption)
 Spacing: xs 4px, sm 8px, md 12px, base 16px, lg 24px, xl 32px, hero 64px
 Radius: bar 4px, control 8px, pill 9999px
 North Star: "The Live Tally Sheet"
@@ -131,6 +137,7 @@ Do:
 - Do keep primary CTAs monochrome (`carbon-ink` fill with `paper-white` text, inverted in dark mode) and reserve Signal Blue strictly for live data bars and checked vote states.
 - Do apply `tabular-nums` to every live counter, percentage, and vote table column.
 - Do keep reading and form flows (poll, new poll, manage poll) in the `672px` column; landing, dashboard and auth may use the `68rem` wide container (`max-w-wide`). Keep `1px` hairline separation without shadows.
+- Do reserve `hero-display` (60px from `sm`, `display` below it) for the landing headline; every other page title uses `display`.
 - Do use the neutral `surface` token (`#fafafa` / `#111113`) for flat callout panels, and the mono uppercase `eyebrow` utility for section labels.
 - Do use the shared `btn-primary`, `btn-secondary` and `field` utilities from `globals.css` for buttons and inputs.
 - Do provide an accessible tabular fallback (`<details>` table) alongside visual timeline charts.

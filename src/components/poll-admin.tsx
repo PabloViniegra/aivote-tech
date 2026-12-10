@@ -1,13 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
-import {
-  closePoll,
-  deletePoll,
-  duplicatePoll,
-  publishPoll,
-} from "@/app/actions/polls";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { closePoll, deletePoll, publishPoll } from "@/app/actions/polls";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { useLocale } from "@/components/locale-provider";
 import { QrCode } from "@/components/qr-code";
@@ -16,10 +11,16 @@ import {
   leadingOptions,
   StatusBadge,
   Timeline,
+  TotalAnnouncer,
 } from "@/components/results";
 import { localizedPath, messages } from "@/lib/i18n";
 import type { ActionState, PollOption } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
+
+type Confirmable = "close" | "delete";
+
+// Stable identity so React calls it once on mount, not on every live update.
+const focusOnMount = (el: HTMLElement | null) => el?.focus();
 
 export function PollAdmin({
   pollId,
@@ -35,8 +36,21 @@ export function PollAdmin({
   const agg = useAggregate(pollId);
   const [result, setResult] = useState<ActionState>(null);
   const [pending, startTransition] = useTransition();
-  const [confirming, setConfirming] = useState<"close" | "delete" | null>(null);
+  const [confirming, setConfirming] = useState<Confirmable | null>(null);
   const [running, setRunning] = useState<typeof publishPoll | null>(null);
+  const returnFocus = useRef<Confirmable | null>(null);
+
+  const cancel = () => {
+    returnFocus.current = confirming;
+    setConfirming(null);
+  };
+
+  const triggerRef = (kind: Confirmable) => (el: HTMLButtonElement | null) => {
+    if (el && returnFocus.current === kind) {
+      returnFocus.current = null;
+      el.focus();
+    }
+  };
 
   const run = (fn: typeof publishPoll) =>
     startTransition(async () => {
@@ -74,7 +88,7 @@ export function PollAdmin({
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-4 rounded-control border border-border p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <StatusBadge status={status} />
+          <StatusBadge status={status} total={data?.total} />
           <p className="text-sm text-muted">
             {status === "draft" && t.statusDraft}
             {status === "open" && t.statusOpen}
@@ -93,6 +107,7 @@ export function PollAdmin({
         )}
         {status === "open" && confirming !== "close" && (
           <button
+            ref={triggerRef("close")}
             type="button"
             onClick={() => setConfirming("close")}
             className="btn-secondary shrink-0"
@@ -107,7 +122,7 @@ export function PollAdmin({
           message={t.confirmClose}
           confirmLabel={pending ? t.closing : t.confirmCloseAction}
           pending={pending}
-          onCancel={() => setConfirming(null)}
+          onCancel={cancel}
           onConfirm={() => run(closePoll)}
         />
       )}
@@ -118,7 +133,12 @@ export function PollAdmin({
         </p>
       )}
       {result?.ok && result.message && (
-        <output className="animate-rise text-sm text-muted">
+        <output
+          key={result.message}
+          ref={focusOnMount}
+          tabIndex={-1}
+          className="animate-rise text-sm text-muted focus:outline-none"
+        >
           {result.message}
         </output>
       )}
@@ -136,6 +156,7 @@ export function PollAdmin({
               <dt className="eyebrow">{t.totalVotes}</dt>
               <dd className="text-4xl font-semibold tabular-nums">
                 {data.total}
+                <TotalAnnouncer total={data.total} />
               </dd>
             </div>
             <div className="flex min-w-0 flex-col gap-1 p-5">
@@ -192,23 +213,28 @@ export function PollAdmin({
                 : t.confirmDeleteAction
             }
             pending={pending}
-            onCancel={() => setConfirming(null)}
+            onCancel={cancel}
             onConfirm={() => run(deletePoll)}
           />
         ) : (
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => run(duplicatePoll)}
+            {status === "draft" && (
+              <Link
+                href={localizedPath(locale, `/dashboard/${pollId}/edit`)}
+                className="btn-secondary text-sm"
+              >
+                {t.edit}
+              </Link>
+            )}
+            <Link
+              href={localizedPath(locale, `/dashboard/new?from=${pollId}`)}
               className="btn-secondary text-sm"
             >
-              {pending && running === duplicatePoll
-                ? t.duplicating
-                : t.duplicate}
-            </button>
+              {t.duplicate}
+            </Link>
             {status === "draft" && (
               <button
+                ref={triggerRef("delete")}
                 type="button"
                 disabled={pending}
                 onClick={() => setConfirming("delete")}
@@ -238,12 +264,16 @@ function ConfirmPanel({
   onConfirm: () => void;
 }) {
   const t = messages(useLocale());
+  const cancelRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => cancelRef.current?.focus(), []);
 
   return (
     <div className="animate-rise flex flex-col gap-4 rounded-control border border-alert/40 p-5 sm:flex-row sm:items-center sm:justify-between">
       <output className="font-medium">{message}</output>
       <div className="flex shrink-0 gap-2">
         <button
+          ref={cancelRef}
           type="button"
           disabled={pending}
           onClick={onCancel}

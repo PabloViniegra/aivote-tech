@@ -86,7 +86,11 @@ function verificationSettings(next: string | undefined, locale: Locale) {
 
 type Notice = { ok: boolean; text: string };
 
-type PendingVerification = { user: User; notice: Notice | null };
+type PendingVerification = {
+  user: User;
+  notice: Notice | null;
+  sent: boolean;
+};
 
 async function startSession(
   user: User,
@@ -133,6 +137,7 @@ function useEmailVerification(next: string | undefined) {
     <VerifyEmail
       user={unverified.user}
       initialNotice={unverified.notice}
+      sent={unverified.sent}
       next={next}
       onBack={() => {
         setUnverified(null);
@@ -219,10 +224,7 @@ export function SignInForm({
       );
 
       if (!user.emailVerified) {
-        setUnverified({
-          user,
-          notice: await sendVerification(user, next, locale),
-        });
+        setUnverified({ user, notice: null, sent: false });
 
         return;
       }
@@ -351,6 +353,7 @@ export function SignUpForm({ next }: { next?: string }) {
       setUnverified({
         user,
         notice: await sendVerification(user, next, locale),
+        sent: true,
       });
     } catch (err) {
       unstable_rethrow(err);
@@ -475,11 +478,13 @@ async function sendVerification(
 function VerifyEmail({
   user,
   initialNotice,
+  sent,
   next,
   onBack,
 }: {
   user: User;
   initialNotice: Notice | null;
+  sent: boolean;
   next: string | undefined;
   onBack: () => void;
 }) {
@@ -543,14 +548,14 @@ function VerifyEmail({
       className="animate-rise flex flex-col gap-6"
     >
       <div className="flex flex-col gap-3 rounded-control border border-border bg-surface p-5">
-        <span className="eyebrow">{t.stepTwo}</span>
+        <span className="eyebrow">{t.lastStep}</span>
         <h2 id="verify-title" className="text-lg font-semibold">
           {t.checkInbox}
         </h2>
         <p className="text-sm text-muted">
-          {t.sentEmailLink}{" "}
-          <span className="font-medium text-foreground">{user.email}</span>.
-          {t.openToContinue}
+          {sent ? t.sentEmailLink : t.pendingEmailLink}{" "}
+          <span className="font-medium text-foreground">{user.email}</span>.{" "}
+          {sent ? t.openToContinue : t.openOrResend}
         </p>
       </div>
 

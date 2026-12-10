@@ -10,12 +10,20 @@ export default async function NotFound() {
     <section className="mx-auto flex w-full max-w-page flex-col items-start gap-4 py-10">
       <h1 className="text-3xl font-semibold tracking-tight">{t.notFound}</h1>
       <p className="text-pretty text-muted">{t.notFoundDescription}</p>
-      <Link
-        href={localizedPath(currentLocale, "/")}
-        className="btn-secondary mt-2"
-      >
-        {t.home}
-      </Link>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <Link
+          href={`${localizedPath(currentLocale, "/")}#featured`}
+          className="btn-primary"
+        >
+          {t.tryFeatured}
+        </Link>
+        <Link
+          href={localizedPath(currentLocale, "/")}
+          className="btn-secondary"
+        >
+          {t.home}
+        </Link>
+      </div>
     </section>
   );
 }

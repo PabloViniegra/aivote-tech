@@ -19,9 +19,10 @@ export default async function RegisterPage({
   return (
     <AuthShell
       locale={locale}
-      eyebrow={t.stepOne}
+      eyebrow={t.getStarted}
       title={t.createYourAccount}
       description={t.signUpDescription}
+      searchParams={searchParams}
     >
       <Suspense fallback={<FormSkeleton label={t.loadingForm} />}>
         <RegisterForm searchParams={searchParams} />
