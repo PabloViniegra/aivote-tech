@@ -1,6 +1,6 @@
 export type PollStatus = "draft" | "open" | "closed";
 
-export type PollOption = { id: string; label: string };
+export type PollOption = { id: string; label: string; icon?: string };
 
 export type Poll = {
   id: string;

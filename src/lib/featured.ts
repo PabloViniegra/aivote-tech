@@ -2,6 +2,7 @@ export type FeaturedPoll = {
   id: string;
   question: string;
   options: string[];
+  optionIcons?: string[];
 };
 
 export const FEATURED_POLLS: FeaturedPoll[] = [
@@ -9,6 +10,18 @@ export const FEATURED_POLLS: FeaturedPoll[] = [
     id: "ai-usage-frequency",
     question: "How often do you use an AI assistant while coding?",
     options: ["Several times a day", "Daily", "Weekly", "Rarely", "Never"],
+  },
+  {
+    id: "ai-leading-company",
+    question: "Which company do you think is leading the AI race?",
+    options: ["OpenAI", "Anthropic", "Google", "SpaceX", "Other"],
+    optionIcons: [
+      "/logos/openai.svg",
+      "/logos/anthropic.svg",
+      "/logos/google.svg",
+      "/logos/spacex.svg",
+      "/logos/other-ai.svg",
+    ],
   },
   {
     id: "ai-main-task",

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLocale } from "@/components/locale-provider";
+import { OptionIcon } from "@/components/option-icon";
 import { Distribution, StatusBadge } from "@/components/results";
 import { LETTERS } from "@/components/vote-poll";
 import { localizedPath, messages } from "@/lib/i18n";
@@ -60,6 +61,7 @@ export function LivePreview({
                     >
                       {LETTERS[i]}
                     </span>
+                    {o.icon && <OptionIcon src={o.icon} />}
                     <span className="flex-1">{o.label}</span>
                     {data && (
                       <span className="font-mono text-sm text-muted tabular-nums">

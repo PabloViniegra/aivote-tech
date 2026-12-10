@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { closePoll, deletePoll, publishPoll } from "@/app/actions/polls";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { useLocale } from "@/components/locale-provider";
+import { OptionIcon } from "@/components/option-icon";
 import { QrCode } from "@/components/qr-code";
 import {
   Distribution,
@@ -192,10 +193,11 @@ export function PollAdmin({
           </h2>
           <ol className="flex flex-col divide-y divide-border rounded-control border border-border">
             {options.map((o, i) => (
-              <li key={o.id} className="flex gap-4 px-4 py-3">
+              <li key={o.id} className="flex items-center gap-4 px-4 py-3">
                 <span className="font-mono text-sm text-muted">
                   {String(i + 1).padStart(2, "0")}
                 </span>
+                {o.icon && <OptionIcon src={o.icon} />}
                 {o.label}
               </li>
             ))}

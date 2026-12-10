@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { closePoll, publishPoll } from "@/app/actions/polls";
 import { useLocale } from "@/components/locale-provider";
+import { OptionIcon } from "@/components/option-icon";
 import { QrCode } from "@/components/qr-code";
 import { Distribution, StatusBadge } from "@/components/results";
 import { LETTERS } from "@/components/vote-poll";
@@ -152,6 +153,7 @@ export function PresentView({
                   >
                     {LETTERS[i]}
                   </span>
+                  {o.icon && <OptionIcon src={o.icon} size="stage" />}
                   {o.label}
                 </li>
               ))}

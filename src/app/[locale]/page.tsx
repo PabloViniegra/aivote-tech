@@ -41,10 +41,11 @@ export default async function Home() {
         <LivePreview
           pollId={spotlight.id}
           question={spotlight.question}
-          options={spotlight.options.map((label, i) => ({
-            id: `o${i}`,
-            label,
-          }))}
+          options={spotlight.options.map((label, i) => {
+            const icon = spotlight.optionIcons?.[i];
+
+            return icon ? { id: `o${i}`, label, icon } : { id: `o${i}`, label };
+          })}
         />
       </section>
 

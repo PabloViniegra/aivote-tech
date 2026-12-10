@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
+import { OptionIcon } from "@/components/option-icon";
 import { messages } from "@/lib/i18n";
 import type { Aggregate, PollOption, PollStatus } from "@/lib/types";
 
@@ -61,10 +62,15 @@ export function Distribution({
             <div
               className={`flex items-baseline justify-between gap-4 ${stage ? "text-[clamp(1.25rem,2.4vw,2.25rem)] leading-tight" : ""}`}
             >
-              <span className={leading ? "font-semibold" : undefined}>
-                {o.label}
+              <span
+                className={`inline-flex items-center gap-2.5 ${leading ? "font-semibold" : ""}`}
+              >
+                {o.icon && (
+                  <OptionIcon src={o.icon} size={stage ? "stage" : "default"} />
+                )}
+                <span>{o.label}</span>
                 {mine && (
-                  <span className="ml-2 rounded-pill border border-signal px-2 py-0.5 align-middle text-xs text-signal">
+                  <span className="shrink-0 whitespace-nowrap rounded-pill border border-signal px-2 py-0.5 align-middle text-xs font-normal text-signal">
                     {t.yourVote}
                   </span>
                 )}

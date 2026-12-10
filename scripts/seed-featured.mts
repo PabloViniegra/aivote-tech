@@ -7,7 +7,12 @@ const ownerId = process.env.FEATURED_OWNER_UID ?? "aivote";
 const db = getFirestore(initializeApp());
 
 for (const poll of FEATURED_POLLS) {
-  const options = poll.options.map((label, i) => ({ id: `o${i}`, label }));
+  const options = poll.options.map((label, i) => {
+    const icon = poll.optionIcons?.[i];
+
+    return icon ? { id: `o${i}`, label, icon } : { id: `o${i}`, label };
+  });
+
   const batch = db.batch();
 
   batch.create(db.collection("polls").doc(poll.id), {

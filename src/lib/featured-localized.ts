@@ -14,6 +14,11 @@ const spanish = new Map(
         "Nunca",
       ],
     },
+    "ai-leading-company": {
+      question:
+        "¿Qué empresa crees que está liderando la carrera de la Inteligencia Artificial?",
+      options: ["OpenAI", "Anthropic", "Google", "SpaceX", "Otras"],
+    },
     "ai-main-task": {
       question:
         "¿Para qué usas principalmente la IA en tu trabajo de desarrollo?",
@@ -72,8 +77,6 @@ export function featuredPolls(locale: Locale) {
 }
 
 export function localizeFeaturedPoll(poll: Poll, locale: Locale): Poll {
-  if (locale !== "es") return poll;
-
   const original = FEATURED_POLLS.find(({ id }) => id === poll.id);
 
   if (
@@ -84,16 +87,18 @@ export function localizeFeaturedPoll(poll: Poll, locale: Locale): Poll {
   )
     return poll;
 
-  const translated = spanish.get(poll.id);
+  const translated = locale === "es" ? spanish.get(poll.id) : undefined;
 
-  if (!translated) return poll;
+  if (!translated && !original.optionIcons) return poll;
 
   return {
     ...poll,
-    question: translated.question,
-    options: poll.options.map((option, i) => ({
-      ...option,
-      label: translated.options[i],
-    })),
+    question: translated?.question ?? poll.question,
+    options: poll.options.map((option, i) => {
+      const label = translated?.options[i] ?? option.label;
+      const icon = original.optionIcons?.[i] ?? option.icon;
+
+      return icon ? { ...option, label, icon } : { ...option, label };
+    }),
   };
 }

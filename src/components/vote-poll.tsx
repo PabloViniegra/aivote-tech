@@ -11,6 +11,7 @@ import {
 } from "react";
 import { vote } from "@/app/actions/polls";
 import { useLocale } from "@/components/locale-provider";
+import { OptionIcon } from "@/components/option-icon";
 import {
   Distribution,
   StatusBadge,
@@ -171,6 +172,7 @@ export function VotePoll({
                 >
                   {LETTERS[i]}
                 </span>
+                {o.icon && <OptionIcon src={o.icon} />}
                 <span className="flex-1">{o.label}</span>
               </label>
             ))}
