@@ -1,15 +1,11 @@
 "use server";
 
-import { FieldValue } from "firebase-admin/firestore";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/firebase/admin";
-import { parsePollDraft, voteSelectionError } from "@/lib/poll-input";
-import { readPoll, responseId } from "@/lib/polls";
+import { parsePollDraft } from "@/lib/poll-input";
+import { insertPoll, recordVote, transitionPoll } from "@/lib/poll-mutations";
 import { getSessionUser } from "@/lib/session";
-import type { ActionState, PollStatus } from "@/lib/types";
-
-const ALREADY_EXISTS = 6;
+import type { ActionState } from "@/lib/types";
 
 export async function createPoll(
   _prev: ActionState,
@@ -23,61 +19,25 @@ export async function createPoll(
 
   if (!draft.ok) return draft;
 
-  const ref = await db.collection("polls").add({
-    ownerId: user.uid,
-    question: draft.question,
-    options: draft.labels.map((label, i) => ({ id: `o${i}`, label })),
-    status: "draft",
-    createdAt: FieldValue.serverTimestamp(),
-  });
+  const pollId = await insertPoll(user.uid, draft.question, draft.labels);
 
-  redirect(`/dashboard/${ref.id}`);
+  redirect(`/dashboard/${pollId}`);
 }
 
-async function transition(pollId: string, from: PollStatus, to: PollStatus) {
+async function transition(pollId: string, to: "open" | "closed") {
   const user = await getSessionUser();
 
   if (!user) return { ok: false, message: "Sign in again." };
 
-  const poll = await readPoll(pollId);
-
-  if (!poll || poll.ownerId !== user.uid) {
-    return { ok: false, message: "Poll not found." };
-  }
-
-  if (poll.status !== from) {
-    return { ok: false, message: `Poll is already ${poll.status}.` };
-  }
-
-  const batch = db.batch();
-  batch.update(db.collection("polls").doc(pollId), {
-    status: to,
-    [`${to}At`]: FieldValue.serverTimestamp(),
-  });
-  const aggRef = db.collection("aggregates").doc(pollId);
-
-  if (to === "open") {
-    batch.set(aggRef, {
-      status: "open",
-      total: 0,
-      counts: Object.fromEntries(poll.options.map((o) => [o.id, 0])),
-      hourly: {},
-    });
-  } else {
-    batch.update(aggRef, { status: to });
-  }
-
-  await batch.commit();
-
-  return { ok: true, message: to === "open" ? "Published." : "Closed." };
+  return transitionPoll(pollId, user.uid, to);
 }
 
 export async function publishPoll(pollId: string): Promise<ActionState> {
-  return transition(pollId, "draft", "open");
+  return transition(pollId, "open");
 }
 
 export async function closePoll(pollId: string): Promise<ActionState> {
-  return transition(pollId, "open", "closed");
+  return transition(pollId, "closed");
 }
 
 export async function vote(
@@ -85,13 +45,6 @@ export async function vote(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const optionId = String(formData.get("optionId") ?? "");
-  const poll = await readPoll(pollId);
-
-  const selectionError = voteSelectionError(poll, optionId);
-
-  if (selectionError) return { ok: false, message: selectionError };
-
   const user = await getSessionUser();
 
   if (!user) return { ok: false, message: "Sign in to vote." };
@@ -100,33 +53,15 @@ export async function vote(
     return { ok: false, message: "Verify your email to vote." };
   }
 
-  const hour = new Date().toISOString().slice(0, 13).replace(/\D/g, "");
-  const batch = db.batch();
-  // Deterministic id + create() rejects a second vote from the same voter without an extra read.
-  batch.create(db.collection("responses").doc(responseId(pollId, user.uid)), {
-    pollId,
-    optionId,
-    uid: user.uid,
-    createdAt: FieldValue.serverTimestamp(),
-  });
-  batch.update(db.collection("aggregates").doc(pollId), {
-    total: FieldValue.increment(1),
-    [`counts.${optionId}`]: FieldValue.increment(1),
-    [`hourly.${hour}`]: FieldValue.increment(1),
-  });
+  const optionId = String(formData.get("optionId") ?? "");
+  const result = await recordVote(pollId, user.uid, optionId);
 
-  try {
-    await batch.commit();
-  } catch (err) {
-    if (err instanceof Error && "code" in err && err.code === ALREADY_EXISTS) {
-      // Re-render the page so the server-read prior vote replaces the stale form.
-      refresh();
+  if (result === "duplicate") {
+    // Re-render the page so the server-read prior vote replaces the stale form.
+    refresh();
 
-      return { ok: false, message: "You have already voted in this poll." };
-    }
-
-    throw err;
+    return { ok: false, message: "You have already voted in this poll." };
   }
 
-  return { ok: true, message: "Thanks, your vote was counted." };
+  return result;
 }

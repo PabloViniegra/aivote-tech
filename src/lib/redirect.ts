@@ -9,7 +9,7 @@ export function safeNext(value: string | null | undefined) {
     // Parse like the browser will: URL parsing strips tabs/newlines and treats "\" as "/", so raw-string checks miss "/\t/evil.com".
     const url = new URL(value, BASE);
 
-    return url.origin === BASE
+    return url.origin === BASE && !url.pathname.startsWith("//")
       ? url.pathname + url.search + url.hash
       : FALLBACK;
   } catch {

@@ -30,7 +30,7 @@ import {
   signInSchema,
   signUpSchema,
 } from "@/lib/auth-schemas";
-import { getClientAuth } from "@/lib/firebase/client";
+import { getClientAuth } from "@/lib/firebase/auth";
 
 function messageFor(code: string, fallback: string) {
   switch (code) {

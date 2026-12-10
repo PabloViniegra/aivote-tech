@@ -1,6 +1,5 @@
 import "server-only";
-import type { Timestamp } from "firebase-admin/firestore";
-import { cacheLife, cacheTag } from "next/cache";
+import type { Timestamp, Transaction } from "firebase-admin/firestore";
 import { db } from "@/lib/firebase/admin";
 import type { Poll, PollStatus } from "@/lib/types";
 
@@ -23,21 +22,12 @@ function toPoll(id: string, data: PollDoc): Poll {
   };
 }
 
-export async function readPoll(id: string) {
-  const snap = await db.collection("polls").doc(id).get();
+export async function readPoll(id: string, transaction?: Transaction) {
+  const ref = db.collection("polls").doc(id);
+  const snap = await (transaction ? transaction.get(ref) : ref.get());
 
   // SAFETY: polls are written only by the createPoll Server Action with this shape; client writes are denied by firestore.rules.
   return snap.exists ? toPoll(snap.id, snap.data() as PollDoc) : null;
-}
-
-// Question, options and owner never change after creation, so the content can be cached indefinitely.
-// `status` here may be stale: live status comes from aggregates and writes re-read the poll.
-export async function getPollContent(id: string) {
-  "use cache";
-  cacheLife("max");
-  cacheTag(`poll:${id}`);
-
-  return readPoll(id);
 }
 
 export async function listPollsByOwner(ownerId: string) {

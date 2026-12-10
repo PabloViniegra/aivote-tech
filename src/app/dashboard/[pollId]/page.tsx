@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PollAdmin } from "@/components/poll-admin";
-import { getPollContent } from "@/lib/polls";
+import { readPoll } from "@/lib/polls";
 import { getSessionUser } from "@/lib/session";
 
 export default function ManagePollPage({
@@ -32,7 +32,7 @@ async function ManagePoll({
   const user = await getSessionUser();
 
   if (!user) redirect(`/login?next=/dashboard/${pollId}`);
-  const poll = await getPollContent(pollId);
+  const poll = await readPoll(pollId);
 
   if (!poll || poll.ownerId !== user.uid) notFound();
 

@@ -1,8 +1,10 @@
+import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { OptionsSkeleton, type Viewer, VotePoll } from "@/components/vote-poll";
-import { getPollContent, readVotedOptionId } from "@/lib/polls";
+import { readPoll, readVotedOptionId } from "@/lib/polls";
 import { getSessionUser } from "@/lib/session";
+import type { PollOption } from "@/lib/types";
 
 export default function PublicPollPage({ params }: PageProps<"/p/[pollId]">) {
   return (
@@ -19,19 +21,11 @@ async function PublicPoll({
 }: Pick<PageProps<"/p/[pollId]">, "params">) {
   const { pollId } = await params;
 
-  const [poll, user] = await Promise.all([
-    getPollContent(pollId),
-    getSessionUser(),
-  ]);
+  // Firestore generates a random request ID before its first async read.
+  await io();
+  const poll = await readPoll(pollId);
 
-  if (!poll) notFound();
-
-  const viewer: Viewer = user?.emailVerified
-    ? {
-        kind: "member",
-        votedOptionId: await readVotedOptionId(poll.id, user.uid),
-      }
-    : { kind: "guest", unverified: user !== null };
+  if (!poll || poll.status === "draft") notFound();
 
   return (
     <article className="flex flex-col gap-10">
@@ -43,9 +37,30 @@ async function PublicPoll({
           {poll.question}
         </h1>
       </header>
-      <VotePoll pollId={poll.id} options={poll.options} viewer={viewer} />
+      <Suspense fallback={<OptionsSkeleton count={poll.options.length} />}>
+        <PollBallot pollId={poll.id} options={poll.options} />
+      </Suspense>
     </article>
   );
+}
+
+async function PollBallot({
+  pollId,
+  options,
+}: {
+  pollId: string;
+  options: PollOption[];
+}) {
+  const user = await getSessionUser();
+
+  const viewer: Viewer = user?.emailVerified
+    ? {
+        kind: "member",
+        votedOptionId: await readVotedOptionId(pollId, user.uid),
+      }
+    : { kind: "guest", unverified: user !== null };
+
+  return <VotePoll pollId={pollId} options={options} viewer={viewer} />;
 }
 
 function PollSkeleton() {

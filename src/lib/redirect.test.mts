@@ -15,6 +15,7 @@ test("sign-in falls back to the dashboard for absent or external destinations", 
     "",
     "https://example.com/poll",
     "//example.com/poll",
+    "/old/..//example.com/poll",
   ]) {
     assert.equal(safeNext(destination), "/dashboard");
   }
