@@ -11,12 +11,15 @@
     "seed": "node --env-file-if-exists=.env.local scripts/seed-featured.mts"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
     "firebase": "^13.4.0",
     "firebase-admin": "^14.6.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "server-only": "^0.0.1"
+    "react-hook-form": "^7.93.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.2",

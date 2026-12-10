@@ -1,14 +1,13 @@
 "use server";
 
 import { FieldValue } from "firebase-admin/firestore";
-import { cookies } from "next/headers";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/firebase/admin";
-import { readPoll } from "@/lib/polls";
+import { readPoll, responseId } from "@/lib/polls";
 import { getSessionUser } from "@/lib/session";
 import type { ActionState, PollStatus } from "@/lib/types";
 
-const VOTER_COOKIE = "voter";
 const ALREADY_EXISTS = 6;
 
 export async function createPoll(
@@ -116,27 +115,20 @@ export async function vote(
   }
 
   const user = await getSessionUser();
-  const jar = await cookies();
-  let voterKey = user?.uid ?? jar.get(VOTER_COOKIE)?.value;
 
-  if (!voterKey) {
-    voterKey = crypto.randomUUID();
-    jar.set(VOTER_COOKIE, voterKey, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 365 * 24 * 60 * 60,
-    });
+  if (!user) return { ok: false, message: "Sign in to vote." };
+
+  if (!user.emailVerified) {
+    return { ok: false, message: "Verify your email to vote." };
   }
 
   const hour = new Date().toISOString().slice(0, 13).replace(/\D/g, "");
   const batch = db.batch();
   // Deterministic id + create() rejects a second vote from the same voter without an extra read.
-  batch.create(db.collection("responses").doc(`${pollId}_${voterKey}`), {
+  batch.create(db.collection("responses").doc(responseId(pollId, user.uid)), {
     pollId,
     optionId,
-    uid: user?.uid ?? null,
+    uid: user.uid,
     createdAt: FieldValue.serverTimestamp(),
   });
   batch.update(db.collection("aggregates").doc(pollId), {
@@ -149,6 +141,9 @@ export async function vote(
     await batch.commit();
   } catch (err) {
     if (err instanceof Error && "code" in err && err.code === ALREADY_EXISTS) {
+      // Re-render the page so the server-read prior vote replaces the stale form.
+      refresh();
+
       return { ok: false, message: "You have already voted in this poll." };
     }
 

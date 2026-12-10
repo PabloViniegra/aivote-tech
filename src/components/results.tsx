@@ -1,4 +1,4 @@
-import type { Aggregate, PollOption } from "@/lib/types";
+import type { Aggregate, PollOption, PollStatus } from "@/lib/types";
 
 const MAX_HOURS = 48;
 const HOUR_MS = 3_600_000;
@@ -26,27 +26,40 @@ const hourFormat = new Intl.DateTimeFormat(undefined, {
 export function Distribution({
   options,
   data,
+  highlightId = null,
 }: {
   options: PollOption[];
   data: Aggregate;
+  highlightId?: string | null;
 }) {
+  const top = Math.max(...options.map((o) => data.counts[o.id] ?? 0));
+
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-4">
       {options.map((o) => {
         const count = data.counts[o.id] ?? 0;
         const pct = data.total ? Math.round((count / data.total) * 100) : 0;
+        const leading = count > 0 && count === top;
+        const mine = o.id === highlightId;
 
         return (
-          <li key={o.id}>
-            <div className="flex justify-between gap-4 text-sm">
-              <span>{o.label}</span>
-              <span className="tabular-nums text-muted">
-                {count} · {pct}%
+          <li key={o.id} className="flex flex-col gap-1.5">
+            <div className="flex items-baseline justify-between gap-4">
+              <span className={leading ? "font-medium" : undefined}>
+                {o.label}
+                {mine && (
+                  <span className="ml-2 rounded-pill border border-signal px-2 py-0.5 align-middle text-xs text-signal">
+                    Your vote
+                  </span>
+                )}
+              </span>
+              <span className="shrink-0 font-mono text-sm tabular-nums">
+                {pct}%<span className="ml-2 text-muted">{count}</span>
               </span>
             </div>
-            <div className="mt-1 h-2 rounded-pill bg-track">
+            <div className="h-2 overflow-hidden rounded-pill bg-track">
               <div
-                className="h-2 rounded-pill bg-signal transition-[width] duration-500 ease-telemetry"
+                className={`h-full rounded-pill transition-[width] duration-500 ease-telemetry ${leading || mine ? "bg-signal" : "bg-signal/60"}`}
                 style={{ width: `${pct}%` }}
               />
             </div>
@@ -54,6 +67,28 @@ export function Distribution({
         );
       })}
     </ul>
+  );
+}
+
+export function StatusBadge({ status }: { status: PollStatus }) {
+  if (status === "open") {
+    return (
+      <span className="flex items-center gap-2 rounded-pill border border-border px-3 py-1 text-sm">
+        <span
+          aria-hidden
+          className="size-2 rounded-pill bg-signal motion-safe:animate-pulse"
+        />
+        Live
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`rounded-pill border px-3 py-1 text-sm ${status === "draft" ? "border-dashed border-border text-muted" : "border-border text-muted"}`}
+    >
+      {status === "draft" ? "Draft" : "Closed"}
+    </span>
   );
 }
 
@@ -81,12 +116,12 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
 
   return (
     <figure>
-      <figcaption className="mb-2 text-sm text-muted">
+      <figcaption className="mb-3 font-mono text-xs text-muted">
         Votes per hour (peak {max})
         {keys.length && start > keyToMs(keys[0]) ? `, last ${MAX_HOURS} h` : ""}
       </figcaption>
       <div
-        className="flex h-32 items-end gap-0.5 border-b border-border"
+        className="flex h-40 items-end gap-0.5 border-b border-border"
         aria-hidden
       >
         {buckets.map((b) => (
@@ -102,12 +137,14 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
           </div>
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-xs text-muted">
+      <div className="mt-2 flex justify-between font-mono text-xs text-muted">
         <span>{buckets[0].label}</span>
         <span>{buckets[buckets.length - 1].label}</span>
       </div>
       <details className="mt-2 text-sm">
-        <summary className="cursor-pointer">Show as table</summary>
+        <summary className="cursor-pointer text-muted hover:text-foreground">
+          Show as table
+        </summary>
         <table className="mt-2 w-full text-left">
           <thead>
             <tr>

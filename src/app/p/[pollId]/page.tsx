@@ -1,13 +1,16 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { OptionsSkeleton, VotePoll } from "@/components/vote-poll";
-import { getPollContent } from "@/lib/polls";
+import { OptionsSkeleton, type Viewer, VotePoll } from "@/components/vote-poll";
+import { getPollContent, readVotedOptionId } from "@/lib/polls";
+import { getSessionUser } from "@/lib/session";
 
 export default function PublicPollPage({ params }: PageProps<"/p/[pollId]">) {
   return (
-    <Suspense fallback={<PollSkeleton />}>
-      <PublicPoll params={params} />
-    </Suspense>
+    <div className="mx-auto w-full max-w-page">
+      <Suspense fallback={<PollSkeleton />}>
+        <PublicPoll params={params} />
+      </Suspense>
+    </div>
   );
 }
 
@@ -15,32 +18,43 @@ async function PublicPoll({
   params,
 }: Pick<PageProps<"/p/[pollId]">, "params">) {
   const { pollId } = await params;
-  const poll = await getPollContent(pollId);
+
+  const [poll, user] = await Promise.all([
+    getPollContent(pollId),
+    getSessionUser(),
+  ]);
 
   if (!poll) notFound();
 
+  const viewer: Viewer = user?.emailVerified
+    ? {
+        kind: "member",
+        votedOptionId: await readVotedOptionId(poll.id, user.uid),
+      }
+    : { kind: "guest", unverified: user !== null };
+
   return (
-    <article className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">
+    <article className="flex flex-col gap-10">
+      <header className="flex flex-col gap-3">
+        <span className="eyebrow">
+          Poll · {poll.options.length} options · pick one
+        </span>
+        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
           {poll.question}
         </h1>
-        <p className="text-sm text-muted">
-          Pick one answer. No account needed.
-        </p>
       </header>
-      <VotePoll pollId={poll.id} options={poll.options} />
+      <VotePoll pollId={poll.id} options={poll.options} viewer={viewer} />
     </article>
   );
 }
 
 function PollSkeleton() {
   return (
-    <div aria-busy className="flex flex-col gap-8">
+    <div aria-busy className="flex flex-col gap-10">
       <span className="sr-only">Loading poll…</span>
       <div className="flex flex-col gap-3">
-        <div className="h-7 w-3/4 rounded-control bg-track" />
-        <div className="h-4 w-1/3 rounded-control bg-track" />
+        <div className="h-4 w-40 rounded-control bg-track" />
+        <div className="h-9 w-3/4 rounded-control bg-track" />
       </div>
       <OptionsSkeleton count={3} />
     </div>

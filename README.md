@@ -12,7 +12,7 @@ Web application for running live polls on how developers use AI, featuring a rea
 ## Features
 
 - **Real-time response counter and results**: Tracks total respondents (`aggregates/{pollId}`), per-option vote counts and percentages, and an hourly vote timeline (last 48 hours with a tabular view) updated live via Firestore `onSnapshot`.
-- **Account-free public voting**: Shareable `/p/[pollId]` links allow anyone to vote without signing in. Duplicate votes are rejected per signed-in user or `httpOnly` `voter` cookie using deterministic document IDs.
+- **Verified voting**: Shareable `/p/[pollId]` links show live results to anyone; voting requires an account with a verified email. Duplicate votes are rejected per user using deterministic document IDs.
 - **Poll management dashboard**: Signed-in creators (`/login`, `/dashboard`) can draft polls with 2 to 10 unique options, publish them (`draft` to `open`), and close them (`open` to `closed`).
 - **Server-enforced writes**: All Firestore mutations run through Next.js Server Actions with `firebase-admin`; [firestore.rules](firestore.rules) restricts client access to read-only `aggregates/*`.
 

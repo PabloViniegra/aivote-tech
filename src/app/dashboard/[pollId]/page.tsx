@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PollAdmin } from "@/components/poll-admin";
@@ -8,9 +9,19 @@ export default function ManagePollPage({
   params,
 }: PageProps<"/dashboard/[pollId]">) {
   return (
-    <Suspense fallback={<p aria-busy>Loading…</p>}>
-      <ManagePoll params={params} />
-    </Suspense>
+    <div className="mx-auto w-full max-w-page">
+      <Suspense
+        fallback={
+          <div aria-busy className="flex flex-col gap-4">
+            <span className="sr-only">Loading poll…</span>
+            <div className="h-9 w-3/4 rounded-control bg-track motion-safe:animate-pulse" />
+            <div className="h-24 rounded-control bg-track motion-safe:animate-pulse" />
+          </div>
+        }
+      >
+        <ManagePoll params={params} />
+      </Suspense>
+    </div>
   );
 }
 
@@ -20,14 +31,24 @@ async function ManagePoll({
   const { pollId } = await params;
   const user = await getSessionUser();
 
-  if (!user) redirect("/login");
+  if (!user) redirect(`/login?next=/dashboard/${pollId}`);
   const poll = await getPollContent(pollId);
 
   if (!poll || poll.ownerId !== user.uid) notFound();
 
   return (
-    <section className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{poll.question}</h1>
+    <section className="flex flex-col gap-8">
+      <div className="flex flex-col gap-3">
+        <Link
+          href="/dashboard"
+          className="self-start text-sm text-muted hover:text-foreground"
+        >
+          ← My polls
+        </Link>
+        <h1 className="text-3xl font-semibold tracking-tight text-balance">
+          {poll.question}
+        </h1>
+      </div>
       <PollAdmin pollId={poll.id} options={poll.options} />
     </section>
   );

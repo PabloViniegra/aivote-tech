@@ -5,6 +5,7 @@
   --foreground: #171717;
   --muted: #52525b;
   --border: #d4d4d8;
+  --surface: #fafafa;
   --track: #e4e4e7;
   --signal: #2563eb;
   --signal-hover: #1e40af;
@@ -17,6 +18,7 @@
     --foreground: #ededed;
     --muted: #a1a1aa;
     --border: #3f3f46;
+    --surface: #111113;
     --track: #27272a;
     --signal: #60a5fa;
     --signal-hover: #bfdbfe;
@@ -29,7 +31,8 @@
   --radius-control: 0.5rem;
   --radius-pill: 9999px;
   --container-page: 42rem;
-  --container-auth: 24rem;
+  --container-auth: 26rem;
+  --container-wide: 68rem;
   --ease-telemetry: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -38,6 +41,7 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-surface: var(--surface);
   --color-track: var(--track);
   --color-signal: var(--signal);
   --color-signal-hover: var(--signal-hover);
@@ -66,4 +70,80 @@ body {
 
 input {
   caret-color: var(--signal);
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--foreground);
+  color: var(--background);
+  padding: 0.5rem 1.25rem;
+  transition: opacity 150ms var(--ease-telemetry);
+  &:hover {
+    opacity: 0.85;
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@utility btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  padding: calc(0.5rem - 1px) calc(1.25rem - 1px);
+  transition: border-color 150ms var(--ease-telemetry);
+  &:hover {
+    border-color: var(--foreground);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@utility field {
+  width: 100%;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: transparent;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  transition: border-color 150ms var(--ease-telemetry);
+  &:hover {
+    border-color: var(--muted);
+  }
+  &:focus-visible {
+    border-color: var(--foreground);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--alert);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@utility animate-rise {
+  animation: rise 240ms var(--ease-telemetry) both;
 }

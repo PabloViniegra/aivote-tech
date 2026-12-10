@@ -51,3 +51,17 @@ export async function listPollsByOwner(ownerId: string) {
   // SAFETY: polls are written only by the createPoll Server Action with this shape; client writes are denied by firestore.rules.
   return snap.docs.map((d) => toPoll(d.id, d.data() as PollDoc));
 }
+
+export function responseId(pollId: string, uid: string) {
+  return `${pollId}_${uid}`;
+}
+
+export async function readVotedOptionId(pollId: string, uid: string) {
+  const snap = await db
+    .collection("responses")
+    .doc(responseId(pollId, uid))
+    .get();
+
+  // SAFETY: responses are written only by the vote Server Action with a string optionId; client writes are denied by firestore.rules.
+  return snap.exists ? (snap.get("optionId") as string) : null;
+}

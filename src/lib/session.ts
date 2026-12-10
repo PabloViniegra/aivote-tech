@@ -17,7 +17,11 @@ export const getSessionUser = cache(async () => {
   try {
     const decoded = await adminAuth.verifySessionCookie(token);
 
-    return { uid: decoded.uid, email: decoded.email ?? null };
+    return {
+      uid: decoded.uid,
+      email: decoded.email ?? null,
+      emailVerified: decoded.email_verified === true,
+    };
   } catch {
     return null;
   }

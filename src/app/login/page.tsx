@@ -1,16 +1,33 @@
 import type { Metadata } from "next";
-import { AuthForm } from "@/components/auth-form";
+import { Suspense } from "react";
+import { SignInForm } from "@/components/auth-form";
+import { AuthShell, FormSkeleton } from "@/components/auth-shell";
 
 export const metadata: Metadata = { title: "Sign in · AIVote" };
 
-export default function LoginPage() {
+export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <section className="mx-auto flex w-full max-w-auth flex-col gap-8 py-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
-        <p className="text-muted">Manage your polls and watch results live.</p>
-      </div>
-      <AuthForm mode="signin" />
-    </section>
+    <AuthShell
+      eyebrow="Welcome back"
+      title="Sign in"
+      description="Vote on live polls, run your own and watch results arrive."
+    >
+      <Suspense fallback={<FormSkeleton />}>
+        <LoginForm searchParams={searchParams} />
+      </Suspense>
+    </AuthShell>
+  );
+}
+
+async function LoginForm({
+  searchParams,
+}: Pick<PageProps<"/login">, "searchParams">) {
+  const { next, verified } = await searchParams;
+
+  return (
+    <SignInForm
+      next={Array.isArray(next) ? next[0] : next}
+      verified={verified === "1"}
+    />
   );
 }

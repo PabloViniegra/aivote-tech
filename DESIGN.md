@@ -130,6 +130,8 @@ Don't:
 Do:
 - Do keep primary CTAs monochrome (`carbon-ink` fill with `paper-white` text, inverted in dark mode) and reserve Signal Blue strictly for live data bars and checked vote states.
 - Do apply `tabular-nums` to every live counter, percentage, and vote table column.
-- Do preserve the single-column `672px` layout rhythm and `1px` hairline separation without adding shadows.
+- Do keep reading and form flows (poll, new poll, manage poll) in the `672px` column; landing, dashboard and auth may use the `68rem` wide container (`max-w-wide`). Keep `1px` hairline separation without shadows.
+- Do use the neutral `surface` token (`#fafafa` / `#111113`) for flat callout panels, and the mono uppercase `eyebrow` utility for section labels.
+- Do use the shared `btn-primary`, `btn-secondary` and `field` utilities from `globals.css` for buttons and inputs.
 - Do provide an accessible tabular fallback (`<details>` table) alongside visual timeline charts.
 Full: .impeccable/design-full.md (read a section when you need its detail)

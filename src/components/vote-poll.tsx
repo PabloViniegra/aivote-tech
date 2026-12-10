@@ -1,17 +1,26 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { vote } from "@/app/actions/polls";
-import { Distribution } from "@/components/results";
-import type { Aggregate, PollOption } from "@/lib/types";
+import { Distribution, StatusBadge } from "@/components/results";
+import type { PollOption } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
+
+export type Viewer =
+  | { kind: "guest"; unverified: boolean }
+  | { kind: "member"; votedOptionId: string | null };
+
+const LETTERS = "ABCDEFGHIJ";
 
 export function VotePoll({
   pollId,
   options,
+  viewer,
 }: {
   pollId: string;
   options: PollOption[];
+  viewer: Viewer;
 }) {
   const agg = useAggregate(pollId);
   const [selected, setSelected] = useState<string | null>(null);
@@ -32,7 +41,10 @@ export function VotePoll({
 
   if (agg.kind === "error") {
     return (
-      <p role="alert" className="text-alert">
+      <p
+        role="alert"
+        className="rounded-control border border-alert/40 px-4 py-3 text-alert"
+      >
         Live results couldn't load. Refresh the page to try again.
       </p>
     );
@@ -40,27 +52,39 @@ export function VotePoll({
 
   if (agg.kind === "missing") {
     return (
-      <p className="text-muted">
-        This poll isn't open yet. Check back once the organizer publishes it.
-      </p>
+      <div className="flex flex-col gap-2 rounded-control border border-dashed border-border px-5 py-8 text-center">
+        <p className="font-medium">This poll isn't open yet.</p>
+        <p className="text-sm text-muted">
+          Check back once the organizer publishes it.
+        </p>
+      </div>
     );
   }
 
   const { data } = agg;
-  const voted = state?.ok === true;
-  const canVote = data.status === "open" && !voted;
-  const choice = options.find((o) => o.id === selected);
+
+  const votedId =
+    state?.ok === true
+      ? selected
+      : viewer.kind === "member"
+        ? viewer.votedOptionId
+        : null;
+
+  const voted = votedId !== null;
+  const canVote = data.status === "open" && viewer.kind === "member" && !voted;
+  const choice = options.find((o) => o.id === votedId);
+  const next = `/p/${pollId}`;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-10">
       {canVote && (
-        <form action={action} className="flex flex-col gap-4">
+        <form action={action} className="flex flex-col gap-5">
           <fieldset className="flex flex-col gap-2" disabled={pending}>
             <legend className="sr-only">Answers</legend>
-            {options.map((o) => (
+            {options.map((o, i) => (
               <label
                 key={o.id}
-                className="flex cursor-pointer items-center gap-3 rounded-control border border-border px-4 py-3 transition-colors hover:border-muted has-checked:border-signal has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-signal"
+                className="group flex cursor-pointer items-center gap-4 rounded-control border border-border px-4 py-3.5 transition-colors hover:border-muted has-checked:border-signal has-checked:bg-signal/5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-signal"
               >
                 <input
                   type="radio"
@@ -68,17 +92,23 @@ export function VotePoll({
                   value={o.id}
                   required
                   onChange={() => setSelected(o.id)}
-                  className="size-4 shrink-0 accent-signal focus-visible:outline-none"
+                  className="sr-only"
                 />
-                {o.label}
+                <span
+                  aria-hidden
+                  className="grid size-7 shrink-0 place-items-center rounded-control border border-border font-mono text-xs text-muted transition-colors group-has-checked:border-signal group-has-checked:bg-signal group-has-checked:text-background"
+                >
+                  {LETTERS[i]}
+                </span>
+                <span className="flex-1">{o.label}</span>
               </label>
             ))}
           </fieldset>
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="submit"
-              disabled={pending}
-              className="rounded-pill bg-foreground px-5 py-2 text-background transition-opacity hover:opacity-85 disabled:opacity-50"
+              disabled={pending || !selected}
+              className="btn-primary px-6"
             >
               {pending ? "Sending…" : "Submit vote"}
             </button>
@@ -90,53 +120,107 @@ export function VotePoll({
       )}
 
       {voted && (
-        <output className="flex flex-col gap-1 border-y border-border py-4">
-          <span className="font-medium">{state.message}</span>
-          {choice && (
-            <span className="text-sm text-muted">
-              You picked “{choice.label}”.
+        <output className="animate-rise flex items-start gap-4 rounded-control border border-border bg-surface px-5 py-4">
+          <CheckMark />
+          <span className="flex flex-col gap-1">
+            <span className="font-medium">
+              {state?.ok ? state.message : "You've already voted in this poll."}
             </span>
-          )}
+            {choice && (
+              <span className="text-sm text-muted">
+                You picked “{choice.label}”.
+              </span>
+            )}
+          </span>
         </output>
       )}
 
+      {viewer.kind === "guest" && data.status === "open" && (
+        <SignInPrompt next={next} unverified={viewer.unverified} />
+      )}
+
       {!voted && data.status === "closed" && (
-        <p className="border-y border-border py-4 font-medium">
+        <p className="rounded-control border border-border bg-surface px-5 py-4 font-medium">
           Voting has closed. Final results are below.
         </p>
       )}
 
-      <section aria-labelledby="results" className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-4">
-          <h2 id="results" className="text-lg font-semibold">
-            Results · <span className="tabular-nums">{data.total}</span>{" "}
-            {data.total === 1 ? "vote" : "votes"}
-          </h2>
+      <section aria-labelledby="results" className="flex flex-col gap-5">
+        <div className="flex items-end justify-between gap-4 border-b border-border pb-3">
+          <div className="flex flex-col gap-1">
+            <span className="eyebrow">Results</span>
+            <h2 id="results" className="text-lg font-semibold">
+              <span className="tabular-nums">{data.total}</span>{" "}
+              {data.total === 1 ? "vote" : "votes"}
+            </h2>
+          </div>
           <StatusBadge status={data.status} />
         </div>
-        <Distribution options={options} data={data} />
+        <Distribution options={options} data={data} highlightId={votedId} />
       </section>
     </div>
   );
 }
 
-function StatusBadge({ status }: { status: Aggregate["status"] }) {
-  if (status === "closed") {
+function SignInPrompt({
+  next,
+  unverified,
+}: {
+  next: string;
+  unverified: boolean;
+}) {
+  const query = `?next=${encodeURIComponent(next)}`;
+
+  if (unverified) {
     return (
-      <span className="rounded-pill border border-border px-3 py-1 text-sm text-muted">
-        Closed
-      </span>
+      <div className="flex flex-col gap-3 rounded-control border border-border bg-surface p-5">
+        <p className="font-medium">Confirm your email to vote</p>
+        <p className="text-sm text-muted">
+          Open the confirmation link we emailed you, then sign in again.
+        </p>
+        <Link href={`/login${query}`} className="btn-primary self-start">
+          Sign in again
+        </Link>
+      </div>
     );
   }
 
   return (
-    <span className="flex items-center gap-2 rounded-pill border border-border px-3 py-1 text-sm">
-      <span
-        aria-hidden
-        className="size-2 rounded-pill bg-signal motion-safe:animate-pulse"
-      />
-      Live
-    </span>
+    <div className="flex flex-col gap-4 rounded-control border border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-1">
+        <p className="font-medium">Sign in to cast your vote</p>
+        <p className="text-sm text-muted">
+          One verified account, one vote per poll. Results stay visible to
+          everyone.
+        </p>
+      </div>
+      <div className="flex shrink-0 gap-2">
+        <Link href={`/login${query}`} className="btn-primary">
+          Sign in
+        </Link>
+        <Link href={`/register${query}`} className="btn-secondary">
+          Create account
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function CheckMark() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      className="mt-0.5 size-5 shrink-0 text-signal"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="10" cy="10" r="8.5" />
+      <path d="m6.5 10.2 2.3 2.3 4.7-4.9" />
+    </svg>
   );
 }
 
@@ -147,7 +231,7 @@ export function OptionsSkeleton({ count }: { count: number }) {
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: static placeholders with no identity
           key={i}
-          className="h-12 rounded-control border border-border"
+          className="h-14 rounded-control border border-border motion-safe:animate-pulse"
         />
       ))}
     </div>
