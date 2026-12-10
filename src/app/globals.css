@@ -3,24 +3,53 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --muted: #52525b;
+  --border: #d4d4d8;
+  --track: #e4e4e7;
+  --signal: #2563eb;
+  --signal-hover: #1e40af;
+  --alert: #b91c1c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --muted: #a1a1aa;
+    --border: #3f3f46;
+    --track: #27272a;
+    --signal: #60a5fa;
+    --signal-hover: #bfdbfe;
+    --alert: #f87171;
   }
+}
+
+@theme {
+  --radius-bar: 0.25rem;
+  --radius-control: 0.5rem;
+  --radius-pill: 9999px;
+  --container-page: 42rem;
+  --container-auth: 24rem;
+  --ease-telemetry: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-track: var(--track);
+  --color-signal: var(--signal);
+  --color-signal-hover: var(--signal-hover);
+  --color-alert: var(--alert);
+  --font-sans:
+    var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }

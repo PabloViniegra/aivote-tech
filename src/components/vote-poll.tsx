@@ -36,7 +36,7 @@ export function VotePoll({
             {options.map((o) => (
               <label
                 key={o.id}
-                className="flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-300 px-4 py-3 has-checked:border-blue-600 dark:border-zinc-700 dark:has-checked:border-blue-400"
+                className="flex cursor-pointer items-center gap-3 rounded-control border border-border px-4 py-3 has-checked:border-signal"
               >
                 <input type="radio" name="optionId" value={o.id} required />
                 {o.label}
@@ -46,7 +46,7 @@ export function VotePoll({
           <button
             type="submit"
             disabled={pending}
-            className="self-start rounded-full bg-foreground px-5 py-2 text-background disabled:opacity-50"
+            className="self-start rounded-pill bg-foreground px-5 py-2 text-background disabled:opacity-50"
           >
             {pending ? "Sending…" : "Vote"}
           </button>
@@ -55,7 +55,7 @@ export function VotePoll({
         <p className="font-medium">This poll is closed.</p>
       ) : null}
       {state && (
-        <output className={state.ok ? "" : "text-red-700 dark:text-red-400"}>
+        <output className={state.ok ? "" : "text-alert"}>
           {state.message}
         </output>
       )}

@@ -11,7 +11,7 @@ export default function DashboardPage() {
         <h1 className="text-2xl font-semibold">My polls</h1>
         <Link
           href="/dashboard/new"
-          className="rounded-full bg-foreground px-5 py-2 text-background"
+          className="rounded-pill bg-foreground px-5 py-2 text-background"
         >
           New poll
         </Link>
@@ -29,7 +29,7 @@ async function PollList() {
   const polls = await listPollsByOwner(user.uid);
   if (!polls.length) return <p>No polls yet.</p>;
   return (
-    <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+    <ul className="divide-y divide-track">
       {polls.map((p) => (
         <li key={p.id}>
           <Link
@@ -37,9 +37,7 @@ async function PollList() {
             className="flex justify-between gap-4 py-3 hover:underline"
           >
             <span>{p.question}</span>
-            <span className="text-sm capitalize text-zinc-600 dark:text-zinc-400">
-              {p.status}
-            </span>
+            <span className="text-sm capitalize text-muted">{p.status}</span>
           </Link>
         </li>
       ))}

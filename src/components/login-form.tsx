@@ -59,7 +59,7 @@ export function LoginForm() {
             signInWithPopup(getClientAuth(), new GoogleAuthProvider()),
           )
         }
-        className="rounded-full border border-zinc-300 px-5 py-2 disabled:opacity-50 dark:border-zinc-700"
+        className="rounded-pill border border-border px-5 py-2 disabled:opacity-50"
       >
         Continue with Google
       </button>
@@ -71,7 +71,7 @@ export function LoginForm() {
             type="email"
             required
             autoComplete="email"
-            className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
+            className="rounded-control border border-border bg-transparent px-3 py-2"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -82,7 +82,7 @@ export function LoginForm() {
             required
             minLength={6}
             autoComplete="current-password"
-            className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
+            className="rounded-control border border-border bg-transparent px-3 py-2"
           />
         </label>
         <div className="flex gap-3">
@@ -90,7 +90,7 @@ export function LoginForm() {
             type="submit"
             value="signin"
             disabled={pending}
-            className="rounded-full bg-foreground px-5 py-2 text-background disabled:opacity-50"
+            className="rounded-pill bg-foreground px-5 py-2 text-background disabled:opacity-50"
           >
             Sign in
           </button>
@@ -98,14 +98,14 @@ export function LoginForm() {
             type="submit"
             value="signup"
             disabled={pending}
-            className="rounded-full border border-zinc-300 px-5 py-2 disabled:opacity-50 dark:border-zinc-700"
+            className="rounded-pill border border-border px-5 py-2 disabled:opacity-50"
           >
             Create account
           </button>
         </div>
       </form>
       {error && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="text-sm text-alert">
           {error}
         </p>
       )}

@@ -26,8 +26,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <header className="mx-auto flex w-full max-w-2xl items-center justify-between px-6 py-4">
+      <body className="flex min-h-full flex-col font-sans">
+        <header className="mx-auto flex w-full max-w-page items-center justify-between px-6 py-4">
           <Link href="/" className="font-semibold">
             AIVote
           </Link>
@@ -35,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <SessionNav />
           </Suspense>
         </header>
-        <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-8">
+        <main className="mx-auto w-full max-w-page flex-1 px-6 py-8">
           {children}
         </main>
       </body>

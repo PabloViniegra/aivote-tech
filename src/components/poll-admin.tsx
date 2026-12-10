@@ -30,7 +30,7 @@ export function PollAdmin({
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center gap-4">
-        <span className="rounded-full border border-zinc-300 px-3 py-1 text-sm capitalize dark:border-zinc-700">
+        <span className="rounded-pill border border-border px-3 py-1 text-sm capitalize">
           {status}
         </span>
         {status === "draft" && (
@@ -38,7 +38,7 @@ export function PollAdmin({
             type="button"
             disabled={pending}
             onClick={() => run(publishPoll)}
-            className="rounded-full bg-foreground px-5 py-2 text-background disabled:opacity-50"
+            className="rounded-pill bg-foreground px-5 py-2 text-background disabled:opacity-50"
           >
             Publish
           </button>
@@ -48,7 +48,7 @@ export function PollAdmin({
             type="button"
             disabled={pending}
             onClick={() => run(closePoll)}
-            className="rounded-full border border-zinc-300 px-5 py-2 disabled:opacity-50 dark:border-zinc-700"
+            className="rounded-pill border border-border px-5 py-2 disabled:opacity-50"
           >
             Close poll
           </button>
@@ -60,14 +60,14 @@ export function PollAdmin({
         )}
       </div>
       {result && !result.ok && (
-        <p role="alert" className="text-red-700 dark:text-red-400">
+        <p role="alert" className="text-alert">
           {result.message}
         </p>
       )}
       {agg.kind === "ready" && (
         <>
           <section aria-labelledby="total">
-            <h2 id="total" className="text-sm text-zinc-600 dark:text-zinc-400">
+            <h2 id="total" className="text-sm text-muted">
               Total votes
             </h2>
             <p className="text-4xl font-semibold tabular-nums">

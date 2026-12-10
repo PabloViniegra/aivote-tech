@@ -39,13 +39,13 @@ export function Distribution({
           <li key={o.id}>
             <div className="flex justify-between gap-4 text-sm">
               <span>{o.label}</span>
-              <span className="tabular-nums text-zinc-600 dark:text-zinc-400">
+              <span className="tabular-nums text-muted">
                 {count} · {pct}%
               </span>
             </div>
-            <div className="mt-1 h-2 rounded-full bg-zinc-200 dark:bg-zinc-800">
+            <div className="mt-1 h-2 rounded-pill bg-track">
               <div
-                className="h-2 rounded-full bg-blue-600 transition-[width] duration-500 dark:bg-blue-400"
+                className="h-2 rounded-pill bg-signal transition-[width] duration-500 ease-telemetry"
                 style={{ width: `${pct}%` }}
               />
             </div>
@@ -59,9 +59,7 @@ export function Distribution({
 export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
   const keys = Object.keys(hourly).sort();
   if (!keys.length) {
-    return (
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">No votes yet.</p>
-    );
+    return <p className="text-sm text-muted">No votes yet.</p>;
   }
   const end = Math.max(
     keyToMs(msToKey(Date.now())),
@@ -77,12 +75,12 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
 
   return (
     <figure>
-      <figcaption className="mb-2 text-sm text-zinc-600 dark:text-zinc-400">
+      <figcaption className="mb-2 text-sm text-muted">
         Votes per hour (peak {max})
         {keys.length && start > keyToMs(keys[0]) ? `, last ${MAX_HOURS} h` : ""}
       </figcaption>
       <div
-        className="flex h-32 items-end gap-0.5 border-b border-zinc-300 dark:border-zinc-700"
+        className="flex h-32 items-end gap-0.5 border-b border-border"
         aria-hidden
       >
         {buckets.map((b) => (
@@ -92,13 +90,13 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
             className="group flex h-full flex-1 items-end"
           >
             <div
-              className="w-full rounded-t bg-blue-600 group-hover:bg-blue-800 dark:bg-blue-400 dark:group-hover:bg-blue-200"
+              className="w-full rounded-t-bar bg-signal group-hover:bg-signal-hover"
               style={{ height: b.count ? `${(b.count / max) * 100}%` : 0 }}
             />
           </div>
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-xs text-zinc-600 dark:text-zinc-400">
+      <div className="mt-1 flex justify-between text-xs text-muted">
         <span>{buckets[0].label}</span>
         <span>{buckets[buckets.length - 1].label}</span>
       </div>

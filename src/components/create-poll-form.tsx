@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { createPoll } from "@/app/actions/polls";
 
 const inputClass =
-  "rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700";
+  "rounded-control border border-border bg-transparent px-3 py-2";
 
 export function CreatePollForm() {
   const [state, action, pending] = useActionState(createPoll, null);
@@ -47,12 +47,12 @@ export function CreatePollForm() {
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded-full bg-foreground px-5 py-2 text-background disabled:opacity-50"
+        className="self-start rounded-pill bg-foreground px-5 py-2 text-background disabled:opacity-50"
       >
         {pending ? "Creating…" : "Create draft"}
       </button>
       {state && !state.ok && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="text-sm text-alert">
           {state.message}
         </p>
       )}
