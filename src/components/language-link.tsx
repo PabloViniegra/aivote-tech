@@ -36,7 +36,7 @@ export function LanguageLink() {
         href={href}
         hrefLang={other}
         lang={other}
-        className="underline underline-offset-4"
+        className="inline-flex items-center underline underline-offset-4 pointer-coarse:min-h-11"
       >
         {LANGUAGE_NAMES[other]}
       </Link>

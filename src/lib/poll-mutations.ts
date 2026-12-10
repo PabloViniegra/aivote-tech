@@ -23,6 +23,24 @@ export async function insertPoll(
   return ref.id;
 }
 
+export function deleteDraft(pollId: string, ownerId: string, locale: Locale) {
+  const t = messages(locale);
+
+  return db.runTransaction(async (transaction) => {
+    const poll = await readPoll(pollId, transaction);
+
+    if (!poll || poll.ownerId !== ownerId) {
+      return { ok: false, message: t.pollNotFound };
+    }
+
+    if (poll.status !== "draft") return { ok: false, message: t.onlyDrafts };
+
+    transaction.delete(db.collection("polls").doc(pollId));
+
+    return { ok: true, message: "" };
+  });
+}
+
 export function transitionPoll(
   pollId: string,
   ownerId: string,

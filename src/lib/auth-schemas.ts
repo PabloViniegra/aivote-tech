@@ -29,19 +29,13 @@ function buildAuthSchemas(locale: Locale) {
     password: z.string().min(1, t.enterPassword),
   });
 
-  const signUp = z
-    .object({
-      name: z.string().trim().min(2, t.enterName).max(60, t.nameLimit),
-      email,
-      password: z
-        .string()
-        .refine((v) => PASSWORD_RULES.every((r) => r.test(v)), t.passwordRules),
-      confirm: z.string().min(1, t.repeatPassword),
-    })
-    .refine((v) => v.password === v.confirm, {
-      path: ["confirm"],
-      message: t.passwordMismatch,
-    });
+  const signUp = z.object({
+    name: z.string().trim().max(60, t.nameLimit),
+    email,
+    password: z
+      .string()
+      .refine((v) => PASSWORD_RULES.every((r) => r.test(v)), t.passwordRules),
+  });
 
   return { signIn, signUp };
 }

@@ -7,9 +7,13 @@ export default async function NotFound() {
   const t = messages(currentLocale);
 
   return (
-    <section className="flex flex-col items-start gap-4">
+    <section className="mx-auto flex w-full max-w-page flex-col items-start gap-4 py-10">
       <h1 className="text-3xl font-semibold tracking-tight">{t.notFound}</h1>
-      <Link href={localizedPath(currentLocale, "/")} className="btn-secondary">
+      <p className="text-pretty text-muted">{t.notFoundDescription}</p>
+      <Link
+        href={localizedPath(currentLocale, "/")}
+        className="btn-secondary mt-2"
+      >
         {t.home}
       </Link>
     </section>

@@ -6,7 +6,6 @@ const registration = {
   name: " Ada ",
   email: " voter@example.com ",
   password: "á1234567",
-  confirm: "á1234567",
 };
 
 test("registration trims names and emails and accepts a Unicode letter in the password", () => {
@@ -22,7 +21,6 @@ test("registration requires at least eight characters, a letter and a number", (
     const result = signUpSchema.safeParse({
       ...registration,
       password,
-      confirm: password,
     });
 
     assert.equal(result.success, false);
@@ -33,17 +31,8 @@ test("registration requires at least eight characters, a letter and a number", (
   }
 });
 
-test("a mismatched password is reported on the confirmation field", () => {
-  const result = signUpSchema.safeParse({
-    ...registration,
-    confirm: "different1",
-  });
-
-  assert.equal(result.success, false);
-  assert.deepEqual(
-    result.error.issues.map((issue) => issue.path),
-    [["confirm"]],
-  );
+test("registration accepts a blank name", () => {
+  assert.equal(signUpSchema.parse({ ...registration, name: "  " }).name, "");
 });
 
 test("sign-in accepts existing passwords independently of registration rules", () => {

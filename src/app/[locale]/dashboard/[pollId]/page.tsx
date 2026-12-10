@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { PollAdmin } from "@/components/poll-admin";
 import { localizedPath, loginPath, messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { pollShareUrl, requestOrigin } from "@/lib/origin";
 import { readPoll } from "@/lib/polls";
 import { getSessionUser } from "@/lib/session";
 
@@ -47,7 +48,7 @@ async function ManagePoll({
       <div className="flex flex-col gap-3">
         <Link
           href={localizedPath(locale, "/dashboard")}
-          className="self-start text-sm text-muted hover:text-foreground"
+          className="inline-flex items-center self-start text-sm text-muted hover:text-foreground pointer-coarse:min-h-11"
         >
           ← {t.myPolls}
         </Link>
@@ -55,7 +56,11 @@ async function ManagePoll({
           {poll.question}
         </h1>
       </div>
-      <PollAdmin pollId={poll.id} options={poll.options} />
+      <PollAdmin
+        pollId={poll.id}
+        options={poll.options}
+        shareUrl={pollShareUrl(await requestOrigin(), poll.id)}
+      />
     </section>
   );
 }

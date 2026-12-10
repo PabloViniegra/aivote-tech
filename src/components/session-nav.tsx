@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { signOut } from "@/app/actions/auth";
+import { NavLink } from "@/components/nav-link";
 import { type Locale, localizedPath, messages } from "@/lib/i18n";
 import { getSessionUser } from "@/lib/session";
 
@@ -13,18 +13,20 @@ export async function SessionNav({ locale }: { locale: Locale }) {
         aria-label={t.account}
         className="flex flex-wrap items-center gap-2 text-sm"
       >
-        <Link
+        <NavLink
           href={localizedPath(locale, "/login")}
-          className="rounded-pill px-3 py-1.5 hover:bg-track"
+          hideWhenCurrent
+          className="inline-flex items-center rounded-pill px-3 py-1.5 hover:bg-track pointer-coarse:min-h-11"
         >
           {t.signIn}
-        </Link>
-        <Link
+        </NavLink>
+        <NavLink
           href={localizedPath(locale, "/register")}
-          className="btn-primary py-1.5"
+          className="btn-secondary py-1.5"
+          hideWhenCurrent
         >
           {t.createAccount}
-        </Link>
+        </NavLink>
       </nav>
     );
   }
@@ -34,18 +36,18 @@ export async function SessionNav({ locale }: { locale: Locale }) {
       aria-label={t.account}
       className="flex flex-wrap items-center gap-2 text-sm"
     >
-      <Link
+      <NavLink
         href={localizedPath(locale, "/dashboard")}
-        className="rounded-pill px-3 py-1.5 hover:bg-track"
+        className="inline-flex items-center rounded-pill px-3 py-1.5 hover:bg-track pointer-coarse:min-h-11"
       >
         {t.myPolls}
-      </Link>
-      <Link
+      </NavLink>
+      <NavLink
         href={localizedPath(locale, "/profile")}
-        className="rounded-pill px-3 py-1.5 hover:bg-track"
+        className="inline-flex items-center rounded-pill px-3 py-1.5 hover:bg-track pointer-coarse:min-h-11"
       >
         {t.profile}
-      </Link>
+      </NavLink>
       <form action={signOut.bind(null, locale)}>
         <button type="submit" className="btn-secondary py-1.5">
           {t.signOut}

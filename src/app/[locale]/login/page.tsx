@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SignInForm } from "@/components/auth-form";
 import { AuthShell, FormSkeleton } from "@/components/auth-shell";
+import { PollContext } from "@/components/poll-context";
 import { messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 
@@ -33,11 +34,12 @@ async function LoginForm({
   searchParams,
 }: Pick<PageProps<"/[locale]/login">, "searchParams">) {
   const { next, verified } = await searchParams;
+  const nextPath = Array.isArray(next) ? next[0] : next;
 
   return (
-    <SignInForm
-      next={Array.isArray(next) ? next[0] : next}
-      verified={verified === "1"}
-    />
+    <div className="flex flex-col gap-6">
+      <PollContext next={nextPath} locale={await getLocale()} />
+      <SignInForm next={nextPath} verified={verified === "1"} />
+    </div>
   );
 }

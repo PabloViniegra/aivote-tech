@@ -1,7 +1,12 @@
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { OptionsSkeleton, type Viewer, VotePoll } from "@/components/vote-poll";
+import {
+  OptionsSkeleton,
+  PollNotOpen,
+  type Viewer,
+  VotePoll,
+} from "@/components/vote-poll";
 import { localizeFeaturedPoll } from "@/lib/featured-localized";
 import { messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -11,13 +16,14 @@ import type { PollOption } from "@/lib/types";
 
 export default async function PublicPollPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/p/[pollId]">) {
   const t = messages(await getLocale());
 
   return (
     <div className="mx-auto w-full max-w-page">
       <Suspense fallback={<PollSkeleton label={t.loadingPoll} />}>
-        <PublicPoll params={params} />
+        <PublicPoll params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
@@ -25,7 +31,8 @@ export default async function PublicPollPage({
 
 async function PublicPoll({
   params,
-}: Pick<PageProps<"/[locale]/p/[pollId]">, "params">) {
+  searchParams,
+}: Pick<PageProps<"/[locale]/p/[pollId]">, "params" | "searchParams">) {
   const locale = await getLocale();
   const t = messages(locale);
   const { pollId } = await params;
@@ -34,8 +41,13 @@ async function PublicPoll({
   await io();
   const storedPoll = await readPoll(pollId);
 
-  if (!storedPoll || storedPoll.status === "draft") notFound();
+  if (!storedPoll) notFound();
+
+  if (storedPoll.status === "draft") return <PollNotOpen pollId={pollId} />;
+
   const poll = localizeFeaturedPoll(storedPoll, locale);
+  const { choice } = await searchParams;
+  const initialChoice = poll.options.find((o) => o.id === choice)?.id ?? null;
 
   return (
     <article className="flex flex-col gap-10">
@@ -48,7 +60,11 @@ async function PublicPoll({
         </h1>
       </header>
       <Suspense fallback={<OptionsSkeleton count={poll.options.length} />}>
-        <PollBallot pollId={poll.id} options={poll.options} />
+        <PollBallot
+          pollId={poll.id}
+          options={poll.options}
+          initialChoice={initialChoice}
+        />
       </Suspense>
     </article>
   );
@@ -57,9 +73,11 @@ async function PublicPoll({
 async function PollBallot({
   pollId,
   options,
+  initialChoice,
 }: {
   pollId: string;
   options: PollOption[];
+  initialChoice: string | null;
 }) {
   const user = await getSessionUser();
 
@@ -70,7 +88,14 @@ async function PollBallot({
       }
     : { kind: "guest", unverified: user !== null };
 
-  return <VotePoll pollId={pollId} options={options} viewer={viewer} />;
+  return (
+    <VotePoll
+      pollId={pollId}
+      options={options}
+      viewer={viewer}
+      initialChoice={initialChoice}
+    />
+  );
 }
 
 function PollSkeleton({ label }: { label: string }) {

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import { vote } from "@/app/actions/polls";
 import { useLocale } from "@/components/locale-provider";
 import { Distribution, StatusBadge } from "@/components/results";
@@ -13,21 +14,24 @@ export type Viewer =
   | { kind: "guest"; unverified: boolean }
   | { kind: "member"; votedOptionId: string | null };
 
-const LETTERS = "ABCDEFGHIJ";
+export const LETTERS = "ABCDEFGHIJ";
 
 export function VotePoll({
   pollId,
   options,
   viewer,
+  initialChoice,
 }: {
   pollId: string;
   options: PollOption[];
   viewer: Viewer;
+  initialChoice: string | null;
 }) {
   const locale = useLocale();
   const t = messages(locale);
+  const router = useRouter();
   const agg = useAggregate(pollId);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState(initialChoice);
 
   const [state, action, pending] = useActionState(
     vote.bind(null, pollId, locale),
@@ -73,26 +77,50 @@ export function VotePoll({
         : null;
 
   const voted = votedId !== null;
-  const canVote = data.status === "open" && viewer.kind === "member" && !voted;
+  const guest = viewer.kind === "guest";
   const choice = options.find((o) => o.id === votedId);
   const next = `/p/${pollId}`;
 
+  const canPick =
+    data.status === "open" && !voted && !(guest && viewer.unverified);
+
+  const nextWithChoice = selected
+    ? `${next}?choice=${encodeURIComponent(selected)}`
+    : next;
+
   return (
     <div className="flex flex-col gap-10">
-      {canVote && (
-        <form action={action} className="flex flex-col gap-5">
+      {canPick && (
+        <form
+          action={action}
+          onSubmit={(e) => {
+            // Submitting manually skips React's automatic form reset, so the chosen option survives a failed vote.
+            e.preventDefault();
+
+            if (guest) {
+              router.push(loginPath(locale, nextWithChoice));
+
+              return;
+            }
+
+            const formData = new FormData(e.currentTarget);
+            startTransition(() => action(formData));
+          }}
+          className="flex flex-col gap-5"
+        >
           <fieldset className="flex flex-col gap-2" disabled={pending}>
             <legend className="sr-only">{t.answers}</legend>
             {options.map((o, i) => (
               <label
                 key={o.id}
-                className="group flex cursor-pointer items-center gap-4 rounded-control border border-border px-4 py-3.5 transition-colors hover:border-muted has-checked:border-signal has-checked:bg-signal/5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-signal"
+                className="group flex cursor-pointer items-center gap-4 rounded-control border border-border px-4 py-3.5 transition-colors hover:border-muted has-checked:border-signal has-checked:bg-signal/5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground"
               >
                 <input
                   type="radio"
                   name="optionId"
                   value={o.id}
                   required
+                  checked={selected === o.id}
                   onChange={() => setSelected(o.id)}
                   className="sr-only"
                 />
@@ -112,12 +140,26 @@ export function VotePoll({
               disabled={pending || !selected}
               className="btn-primary px-6"
             >
-              {pending ? t.sending : t.submitVote}
+              {pending ? t.sending : guest ? t.signInToSubmit : t.submitVote}
             </button>
             {state && !state.ok && (
               <output className="text-sm text-alert">{state.message}</output>
             )}
           </div>
+          {guest && (
+            <p className="text-sm text-pretty text-muted">
+              {t.votePolicy} {t.noAccountYet}{" "}
+              <Link
+                href={localizedPath(
+                  locale,
+                  `/register?next=${encodeURIComponent(nextWithChoice)}`,
+                )}
+                className="text-foreground underline underline-offset-4"
+              >
+                {t.createAccount}
+              </Link>
+            </p>
+          )}
         </form>
       )}
 
@@ -137,8 +179,8 @@ export function VotePoll({
         </output>
       )}
 
-      {viewer.kind === "guest" && data.status === "open" && (
-        <SignInPrompt next={next} unverified={viewer.unverified} />
+      {guest && viewer.unverified && data.status === "open" && (
+        <VerifyPrompt next={next} />
       )}
 
       {!voted && data.status === "closed" && (
@@ -164,47 +206,38 @@ export function VotePoll({
   );
 }
 
-function SignInPrompt({
-  next,
-  unverified,
-}: {
-  next: string;
-  unverified: boolean;
-}) {
-  const locale = useLocale();
-  const t = messages(locale);
-  const signIn = loginPath(locale, next);
-  const query = `?next=${encodeURIComponent(next)}`;
+export function PollNotOpen({ pollId }: { pollId: string }) {
+  const t = messages(useLocale());
+  const router = useRouter();
+  const agg = useAggregate(pollId);
+  const published = agg.kind === "ready";
 
-  if (unverified) {
-    return (
-      <div className="flex flex-col gap-3 rounded-control border border-border bg-surface p-5">
-        <p className="font-medium">{t.verifyToVote}</p>
-        <p className="text-sm text-muted">{t.openEmailLink}</p>
-        <Link href={signIn} className="btn-primary self-start">
-          {t.signInAgain}
-        </Link>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (published) router.refresh();
+  }, [published, router]);
 
   return (
-    <div className="flex flex-col gap-4 rounded-control border border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-col gap-1">
-        <p className="font-medium">{t.signInToVote}</p>
-        <p className="text-sm text-muted">{t.votePolicy}</p>
-      </div>
-      <div className="flex shrink-0 gap-2">
-        <Link href={signIn} className="btn-primary">
-          {t.signIn}
-        </Link>
-        <Link
-          href={localizedPath(locale, `/register${query}`)}
-          className="btn-secondary"
-        >
-          {t.createAccount}
-        </Link>
-      </div>
+    <div
+      aria-busy={published}
+      className="flex flex-col gap-2 rounded-control border border-dashed border-border px-5 py-10 text-center"
+    >
+      <h1 className="text-xl font-semibold text-balance">{t.notOpen}</h1>
+      <p className="text-sm text-pretty text-muted">{t.opensAutomatically}</p>
+    </div>
+  );
+}
+
+function VerifyPrompt({ next }: { next: string }) {
+  const locale = useLocale();
+  const t = messages(locale);
+
+  return (
+    <div className="flex flex-col gap-3 rounded-control border border-border bg-surface p-5">
+      <p className="font-medium">{t.verifyToVote}</p>
+      <p className="text-sm text-muted">{t.openEmailLink}</p>
+      <Link href={loginPath(locale, next)} className="btn-primary self-start">
+        {t.signInAgain}
+      </Link>
     </div>
   );
 }

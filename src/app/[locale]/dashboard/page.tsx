@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { CopyLinkButton } from "@/components/copy-link-button";
 import { StatusBadge } from "@/components/results";
 import { localizedPath, loginPath, messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { listPollsByOwner } from "@/lib/polls";
+import { pollShareUrl, requestOrigin } from "@/lib/origin";
+import { listPollsByOwner, readTotals } from "@/lib/polls";
 import { getSessionUser } from "@/lib/session";
 
 export default async function DashboardPage() {
@@ -68,6 +70,12 @@ async function PollList() {
     );
   }
 
+  const totals = await readTotals(
+    polls.filter((p) => p.status !== "draft").map((p) => p.id),
+  );
+
+  const origin = await requestOrigin();
+
   return (
     <div className="flex flex-col gap-6">
       <dl className="grid grid-cols-3 divide-x divide-border rounded-control border border-border">
@@ -81,27 +89,35 @@ async function PollList() {
         ))}
       </dl>
       <ul className="flex flex-col divide-y divide-border rounded-control border border-border">
-        {polls.map((p) => (
-          <li key={p.id}>
-            <Link
-              href={localizedPath(locale, `/dashboard/${p.id}`)}
-              className="group flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-surface sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+        {polls.map((p) => {
+          const total = totals.get(p.id);
+
+          return (
+            <li
+              key={p.id}
+              className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-surface sm:flex-row sm:items-center sm:gap-6"
             >
-              <span className="flex min-w-0 flex-col gap-1">
+              <Link
+                href={localizedPath(locale, `/dashboard/${p.id}`)}
+                className="group flex min-w-0 flex-1 flex-col gap-1"
+              >
                 <span className="truncate font-medium group-hover:underline">
                   {p.question}
                 </span>
-                <span className="font-mono text-xs text-muted">
-                  {p.options.length} {t.optionsLower} · {t.created}{" "}
-                  {dateFormat.format(p.createdAt)}
+                <span className="font-mono text-xs text-muted tabular-nums">
+                  {total === undefined
+                    ? `${p.options.length} ${t.optionsLower}`
+                    : `${total} ${total === 1 ? t.vote : t.votes}`}{" "}
+                  · {t.created} {dateFormat.format(p.createdAt)}
                 </span>
-              </span>
-              <span className="shrink-0">
+              </Link>
+              <div className="flex shrink-0 flex-wrap items-center gap-3">
                 <StatusBadge status={p.status} />
-              </span>
-            </Link>
-          </li>
-        ))}
+                <CopyLinkButton url={pollShareUrl(origin, p.id)} />
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

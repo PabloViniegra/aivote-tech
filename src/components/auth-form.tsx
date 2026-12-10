@@ -6,6 +6,7 @@ import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   sendEmailVerification,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -154,23 +155,60 @@ export function SignInForm({
   const t = messages(locale);
   const { verification, setUnverified } = useEmailVerification(next);
   const [googlePending, startGoogle] = useTransition();
+  const [resetPending, startReset] = useTransition();
+  const [resetNotice, setResetNotice] = useState<Notice | null>(null);
 
   const {
     register,
     handleSubmit,
     setError,
+    getValues,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<SignInValues>({
     resolver: zodResolver(authSchemas[locale].signIn),
-    mode: "onTouched",
+    mode: "onSubmit",
     defaultValues: { email: "", password: "" },
   });
 
   const fallback = t.signInError;
-  const busy = isSubmitting || googlePending;
+  const busy = isSubmitting || googlePending || resetPending;
 
   const fail = (message: string | null) =>
     message && setError("root", { message });
+
+  const resetPassword = () =>
+    startReset(async () => {
+      setResetNotice(null);
+
+      if (!(await trigger("email"))) {
+        setResetNotice({ ok: false, text: t.enterEmailForReset });
+
+        return;
+      }
+
+      try {
+        const auth = getClientAuth();
+        auth.languageCode = locale;
+        await sendPasswordResetEmail(auth, getValues("email"), {
+          url: new URL(
+            withNext(localizedPath(locale, "/login"), next),
+            window.location.origin,
+          ).href,
+        });
+        setResetNotice({ ok: true, text: t.resetSent });
+      } catch (err) {
+        setResetNotice({
+          ok: false,
+          text:
+            messageFor(
+              err instanceof FirebaseError ? err.code : "",
+              t.sendEmailFailed,
+              t,
+            ) ?? "",
+        });
+      }
+    });
 
   const onSubmit = handleSubmit(async ({ email, password }) => {
     try {
@@ -241,6 +279,24 @@ export function SignInForm({
             {...register("password")}
           />
         </fieldset>
+        <div className="-mt-2 flex flex-col items-end gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={resetPassword}
+            className="text-sm text-muted underline underline-offset-4 hover:text-foreground pointer-coarse:min-h-11"
+          >
+            {resetPending ? t.sending : t.forgotPassword}
+          </button>
+          {resetNotice && (
+            <p
+              role={resetNotice.ok ? "status" : "alert"}
+              className={`self-stretch text-sm ${resetNotice.ok ? "text-muted" : "text-alert"}`}
+            >
+              {resetNotice.text}
+            </p>
+          )}
+        </div>
         {errors.root?.message && <FormError message={errors.root.message} />}
         <button type="submit" disabled={busy} className="btn-primary mt-2">
           {isSubmitting ? t.signingIn : t.signIn}
@@ -270,8 +326,8 @@ export function SignUpForm({ next }: { next?: string }) {
     formState: { errors, isSubmitting },
   } = useForm<SignUpValues>({
     resolver: zodResolver(authSchemas[locale].signUp),
-    mode: "onTouched",
-    defaultValues: { name: "", email: "", password: "", confirm: "" },
+    mode: "onSubmit",
+    defaultValues: { name: "", email: "", password: "" },
   });
 
   const password = useWatch({ control, name: "password" });
@@ -290,7 +346,8 @@ export function SignUpForm({ next }: { next?: string }) {
         password,
       );
 
-      await updateProfile(user, { displayName: name });
+      if (name) await updateProfile(user, { displayName: name });
+
       setUnverified({
         user,
         notice: await sendVerification(user, next, locale),
@@ -330,7 +387,7 @@ export function SignUpForm({ next }: { next?: string }) {
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <fieldset disabled={busy} className="flex flex-col gap-4">
           <Field
-            label={t.name}
+            label={t.nameOptional}
             autoComplete="name"
             error={errors.name?.message}
             {...register("name")}
@@ -362,7 +419,7 @@ export function SignUpForm({ next }: { next?: string }) {
                     >
                       <span
                         aria-hidden
-                        className={`size-1.5 rounded-pill ${met ? "bg-signal" : "bg-border"}`}
+                        className={`size-1.5 rounded-pill ${met ? "bg-foreground" : "bg-border"}`}
                       />
                       {t[rule.label]}
                       <span className="sr-only">{met ? t.ruleMet : ""}</span>
@@ -373,19 +430,12 @@ export function SignUpForm({ next }: { next?: string }) {
             }
             {...register("password")}
           />
-          <Field
-            label={t.confirmPassword}
-            type="password"
-            autoComplete="new-password"
-            error={errors.confirm?.message}
-            {...register("confirm")}
-          />
         </fieldset>
         {errors.root?.message && <FormError message={errors.root.message} />}
         <button type="submit" disabled={busy} className="btn-primary mt-2">
           {isSubmitting ? t.creatingAccount : t.createAccount}
         </button>
-        <p className="text-xs text-muted">{t.verifyRequirement}</p>
+        <p className="text-xs text-pretty text-muted">{t.verifyRequirement}</p>
       </form>
 
       <SwitchLink
@@ -591,7 +641,7 @@ function Field({
             onClick={() => setRevealed((r) => !r)}
             aria-pressed={revealed}
             aria-label={revealed ? t.hidePassword : t.showPassword}
-            className="absolute inset-y-1 right-1 rounded-control px-2 text-xs text-muted hover:text-foreground"
+            className="absolute inset-y-1 right-1 rounded-control px-2 text-xs text-muted hover:text-foreground pointer-coarse:inset-y-0 pointer-coarse:right-0 pointer-coarse:px-3"
           >
             {revealed ? t.hide : t.show}
           </button>

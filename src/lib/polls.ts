@@ -42,6 +42,17 @@ export async function listPollsByOwner(ownerId: string) {
   return snap.docs.map((d) => toPoll(d.id, d.data() as PollDoc));
 }
 
+export async function readTotals(pollIds: string[]) {
+  if (!pollIds.length) return new Map<string, number>();
+
+  const snaps = await db.getAll(
+    ...pollIds.map((id) => db.collection("aggregates").doc(id)),
+  );
+
+  // SAFETY: aggregates are written only by poll Server Actions with a numeric total; client writes are denied by firestore.rules.
+  return new Map(snaps.map((s) => [s.id, (s.get("total") as number) ?? 0]));
+}
+
 export function responseId(pollId: string, uid: string) {
   return `${pollId}_${uid}`;
 }

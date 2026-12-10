@@ -1,0 +1,48 @@
+import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
+import { PresentView } from "@/components/present-view";
+import { loginPath, messages } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
+import { pollShareUrl, requestOrigin } from "@/lib/origin";
+import { readPoll } from "@/lib/polls";
+import { getSessionUser } from "@/lib/session";
+
+export default async function PresentPollPage({
+  params,
+}: PageProps<"/[locale]/dashboard/[pollId]/present">) {
+  const t = messages(await getLocale());
+
+  return (
+    <Suspense
+      fallback={
+        <div aria-busy className="fixed inset-0 z-30 bg-background">
+          <span className="sr-only">{t.loadingPoll}</span>
+        </div>
+      }
+    >
+      <PresentPoll params={params} />
+    </Suspense>
+  );
+}
+
+async function PresentPoll({
+  params,
+}: Pick<PageProps<"/[locale]/dashboard/[pollId]/present">, "params">) {
+  const locale = await getLocale();
+  const { pollId } = await params;
+  const user = await getSessionUser();
+
+  if (!user) redirect(loginPath(locale, `/dashboard/${pollId}/present`));
+  const poll = await readPoll(pollId);
+
+  if (!poll || poll.ownerId !== user.uid) notFound();
+
+  return (
+    <PresentView
+      pollId={poll.id}
+      question={poll.question}
+      options={poll.options}
+      shareUrl={pollShareUrl(await requestOrigin(), poll.id)}
+    />
+  );
+}

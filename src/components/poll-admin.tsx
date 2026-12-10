@@ -1,9 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
-import { closePoll, publishPoll } from "@/app/actions/polls";
+import {
+  closePoll,
+  deletePoll,
+  duplicatePoll,
+  publishPoll,
+} from "@/app/actions/polls";
+import { CopyLinkButton } from "@/components/copy-link-button";
 import { useLocale } from "@/components/locale-provider";
-import { Distribution, StatusBadge, Timeline } from "@/components/results";
+import { QrCode } from "@/components/qr-code";
+import {
+  Distribution,
+  leadingOptions,
+  StatusBadge,
+  Timeline,
+} from "@/components/results";
 import { localizedPath, messages } from "@/lib/i18n";
 import type { ActionState, PollOption } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
@@ -11,18 +24,25 @@ import { useAggregate } from "@/lib/use-aggregate";
 export function PollAdmin({
   pollId,
   options,
+  shareUrl,
 }: {
   pollId: string;
   options: PollOption[];
+  shareUrl: string;
 }) {
   const locale = useLocale();
   const t = messages(locale);
   const agg = useAggregate(pollId);
   const [result, setResult] = useState<ActionState>(null);
   const [pending, startTransition] = useTransition();
+  const [confirming, setConfirming] = useState<"close" | "delete" | null>(null);
+  const [running, setRunning] = useState<typeof publishPoll | null>(null);
 
   const run = (fn: typeof publishPoll) =>
-    startTransition(async () => setResult(await fn(pollId, locale)));
+    startTransition(async () => {
+      setRunning(() => fn);
+      setResult(await fn(pollId, locale));
+    });
 
   if (agg.kind === "loading") {
     return (
@@ -48,12 +68,7 @@ export function PollAdmin({
   const status = agg.kind === "missing" ? "draft" : agg.data.status;
   const data = agg.kind === "ready" ? agg.data : null;
 
-  const leader =
-    data && data.total > 0
-      ? options.reduce((best, o) =>
-          (data.counts[o.id] ?? 0) > (data.counts[best.id] ?? 0) ? o : best,
-        )
-      : null;
+  const leaders = data ? leadingOptions(options, data) : [];
 
   return (
     <div className="flex flex-col gap-10">
@@ -73,28 +88,46 @@ export function PollAdmin({
             onClick={() => run(publishPoll)}
             className="btn-primary shrink-0"
           >
-            {pending ? t.publishing : t.publish}
+            {pending && running === publishPoll ? t.publishing : t.publish}
           </button>
         )}
-        {status === "open" && (
+        {status === "open" && confirming !== "close" && (
           <button
             type="button"
-            disabled={pending}
-            onClick={() => run(closePoll)}
+            onClick={() => setConfirming("close")}
             className="btn-secondary shrink-0"
           >
-            {pending ? t.closing : t.close}
+            {t.close}
           </button>
         )}
       </div>
+
+      {status === "open" && confirming === "close" && (
+        <ConfirmPanel
+          message={t.confirmClose}
+          confirmLabel={pending ? t.closing : t.confirmCloseAction}
+          pending={pending}
+          onCancel={() => setConfirming(null)}
+          onConfirm={() => run(closePoll)}
+        />
+      )}
 
       {result && !result.ok && (
         <p role="alert" className="text-sm text-alert">
           {result.message}
         </p>
       )}
+      {result?.ok && result.message && (
+        <output className="animate-rise text-sm text-muted">
+          {result.message}
+        </output>
+      )}
 
-      {status !== "draft" && <ShareLink pollId={pollId} />}
+      <ShareLink
+        pollId={pollId}
+        shareUrl={shareUrl}
+        draft={status === "draft"}
+      />
 
       {data ? (
         <>
@@ -106,9 +139,13 @@ export function PollAdmin({
               </dd>
             </div>
             <div className="flex min-w-0 flex-col gap-1 p-5">
-              <dt className="eyebrow">{t.leading}</dt>
-              <dd className="truncate text-lg font-medium">
-                {leader?.label ?? (
+              <dt className="eyebrow">
+                {leaders.length > 1 ? t.tie : t.leading}
+              </dt>
+              <dd className="line-clamp-2 text-lg font-medium">
+                {leaders.length ? (
+                  leaders.map((o) => o.label).join(" · ")
+                ) : (
                   <span className="text-muted">{t.noVotes}</span>
                 )}
               </dd>
@@ -144,41 +181,132 @@ export function PollAdmin({
           </ol>
         </section>
       )}
+
+      <div className="flex flex-col gap-4 border-t border-border pt-6">
+        {confirming === "delete" ? (
+          <ConfirmPanel
+            message={t.confirmDelete}
+            confirmLabel={
+              pending && running === deletePoll
+                ? t.deleting
+                : t.confirmDeleteAction
+            }
+            pending={pending}
+            onCancel={() => setConfirming(null)}
+            onConfirm={() => run(deletePoll)}
+          />
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => run(duplicatePoll)}
+              className="btn-secondary text-sm"
+            >
+              {pending && running === duplicatePoll
+                ? t.duplicating
+                : t.duplicate}
+            </button>
+            {status === "draft" && (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => setConfirming("delete")}
+                className="btn-secondary text-sm text-alert"
+              >
+                {t.deleteDraft}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-function ShareLink({ pollId }: { pollId: string }) {
-  const locale = useLocale();
-  const t = messages(locale);
-  const [copied, setCopied] = useState(false);
-  const path = localizedPath(locale, `/p/${pollId}`);
-
-  const copy = async () => {
-    await navigator.clipboard.writeText(`${window.location.origin}${path}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+function ConfirmPanel({
+  message,
+  confirmLabel,
+  pending,
+  onCancel,
+  onConfirm,
+}: {
+  message: string;
+  confirmLabel: string;
+  pending: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const t = messages(useLocale());
 
   return (
-    <div className="flex flex-col gap-2">
-      <span className="eyebrow">{t.shareLink}</span>
-      <div className="flex items-center gap-2 rounded-control border border-border py-1.5 pr-1.5 pl-4">
-        <a
-          href={path}
-          className="min-w-0 flex-1 truncate font-mono text-sm hover:underline"
-        >
-          {path}
-        </a>
+    <div className="animate-rise flex flex-col gap-4 rounded-control border border-alert/40 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <output className="font-medium">{message}</output>
+      <div className="flex shrink-0 gap-2">
         <button
           type="button"
-          onClick={copy}
-          className="btn-secondary shrink-0 py-1 text-sm"
+          disabled={pending}
+          onClick={onCancel}
+          className="btn-secondary"
         >
-          {copied ? t.copied : t.copyLink}
+          {t.cancel}
         </button>
-        <output className="sr-only">{copied ? t.linkCopied : ""}</output>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={onConfirm}
+          className="btn-primary"
+        >
+          {confirmLabel}
+        </button>
       </div>
     </div>
+  );
+}
+
+function ShareLink({
+  pollId,
+  shareUrl,
+  draft,
+}: {
+  pollId: string;
+  shareUrl: string;
+  draft: boolean;
+}) {
+  const locale = useLocale();
+  const t = messages(locale);
+
+  return (
+    <section
+      aria-labelledby="share"
+      className="flex flex-col gap-5 rounded-control border border-border p-5 sm:flex-row sm:items-center"
+    >
+      <QrCode
+        value={shareUrl}
+        label={`${t.scanToVote}: ${shareUrl}`}
+        className="size-28 shrink-0 self-start"
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <h2 id="share" className="eyebrow">
+          {t.shareLink}
+        </h2>
+        <a
+          href={shareUrl}
+          className="font-mono text-lg break-all hover:underline"
+        >
+          {shareUrl.replace(/^https?:\/\//, "")}
+        </a>
+        {draft && <p className="text-sm text-muted">{t.draftShareHint}</p>}
+        <div className="flex flex-wrap gap-2">
+          <CopyLinkButton url={shareUrl} />
+          <Link
+            href={localizedPath(locale, `/dashboard/${pollId}/present`)}
+            className="btn-secondary text-sm"
+          >
+            {t.present}
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }

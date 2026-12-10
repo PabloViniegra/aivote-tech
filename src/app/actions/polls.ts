@@ -4,7 +4,13 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { localizedPath, loginPath, messages, parseLocale } from "@/lib/i18n";
 import { parsePollDraft } from "@/lib/poll-input";
-import { insertPoll, recordVote, transitionPoll } from "@/lib/poll-mutations";
+import {
+  deleteDraft,
+  insertPoll,
+  recordVote,
+  transitionPoll,
+} from "@/lib/poll-mutations";
+import { readPoll } from "@/lib/polls";
 import { getSessionUser } from "@/lib/session";
 import type { ActionState } from "@/lib/types";
 
@@ -54,6 +60,47 @@ export async function closePoll(
   language: string,
 ): Promise<ActionState> {
   return transition(pollId, "closed", language);
+}
+
+export async function deletePoll(
+  pollId: string,
+  language: string,
+): Promise<ActionState> {
+  const locale = parseLocale(language);
+  const user = await getSessionUser();
+
+  if (!user) return { ok: false, message: messages(locale).signInAgainError };
+
+  const result = await deleteDraft(pollId, user.uid, locale);
+
+  if (!result.ok) return result;
+
+  redirect(localizedPath(locale, "/dashboard"));
+}
+
+export async function duplicatePoll(
+  pollId: string,
+  language: string,
+): Promise<ActionState> {
+  const locale = parseLocale(language);
+  const t = messages(locale);
+  const user = await getSessionUser();
+
+  if (!user) return { ok: false, message: t.signInAgainError };
+
+  const poll = await readPoll(pollId);
+
+  if (!poll || poll.ownerId !== user.uid) {
+    return { ok: false, message: t.pollNotFound };
+  }
+
+  const copyId = await insertPoll(
+    user.uid,
+    poll.question,
+    poll.options.map((o) => o.label),
+  );
+
+  redirect(localizedPath(locale, `/dashboard/${copyId}`));
 }
 
 export async function vote(

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { messages } from "@/lib/i18n";
 import type { Aggregate, PollOption, PollStatus } from "@/lib/types";
@@ -20,31 +21,45 @@ function msToKey(ms: number) {
   return new Date(ms).toISOString().slice(0, 13).replace(/\D/g, "");
 }
 
+export function leadingOptions(options: PollOption[], data: Aggregate) {
+  const top = Math.max(...options.map((o) => data.counts[o.id] ?? 0));
+
+  return top > 0 ? options.filter((o) => data.counts[o.id] === top) : [];
+}
+
 export function Distribution({
   options,
   data,
   highlightId = null,
+  size = "default",
 }: {
   options: PollOption[];
   data: Aggregate;
   highlightId?: string | null;
+  size?: "default" | "stage";
 }) {
   const locale = useLocale();
   const t = messages(locale);
-  const top = Math.max(...options.map((o) => data.counts[o.id] ?? 0));
+  const leaders = new Set(leadingOptions(options, data).map((o) => o.id));
+  const stage = size === "stage";
 
   return (
-    <ul className="flex flex-col gap-4">
+    <ul className={`flex flex-col ${stage ? "gap-7" : "gap-4"}`}>
       {options.map((o) => {
         const count = data.counts[o.id] ?? 0;
         const pct = data.total ? Math.round((count / data.total) * 100) : 0;
-        const leading = count > 0 && count === top;
+        const leading = leaders.has(o.id);
         const mine = o.id === highlightId;
 
         return (
-          <li key={o.id} className="flex flex-col gap-1.5">
-            <div className="flex items-baseline justify-between gap-4">
-              <span className={leading ? "font-medium" : undefined}>
+          <li
+            key={o.id}
+            className={`flex flex-col ${stage ? "gap-3" : "gap-1.5"}`}
+          >
+            <div
+              className={`flex items-baseline justify-between gap-4 ${stage ? "text-[clamp(1.25rem,2.4vw,2.25rem)] leading-tight" : ""}`}
+            >
+              <span className={leading ? "font-semibold" : undefined}>
                 {o.label}
                 {mine && (
                   <span className="ml-2 rounded-pill border border-signal px-2 py-0.5 align-middle text-xs text-signal">
@@ -52,11 +67,20 @@ export function Distribution({
                   </span>
                 )}
               </span>
-              <span className="shrink-0 font-mono text-sm tabular-nums">
-                {pct}%<span className="ml-2 text-muted">{count}</span>
+              <span
+                className={`shrink-0 font-mono tabular-nums ${stage ? "font-semibold" : "text-sm"}`}
+              >
+                {pct}%
+                <span
+                  className={`ml-2 text-muted ${stage ? "font-normal" : ""}`}
+                >
+                  {count}
+                </span>
               </span>
             </div>
-            <div className="h-2 overflow-hidden rounded-pill bg-track">
+            <div
+              className={`overflow-hidden rounded-pill bg-track ${stage ? "h-4" : "h-2"}`}
+            >
               <div
                 className={`h-full rounded-pill transition-[width] duration-500 ease-telemetry ${leading || mine ? "bg-signal" : "bg-signal/60"}`}
                 style={{ width: `${pct}%` }}
@@ -87,7 +111,7 @@ export function StatusBadge({ status }: { status: PollStatus }) {
 
   return (
     <span
-      className={`rounded-pill border px-3 py-1 text-sm ${status === "draft" ? "border-dashed border-border text-muted" : "border-border text-muted"}`}
+      className={`rounded-pill border px-3 py-1 text-sm ${status === "draft" ? "border-dashed border-border text-muted" : "border-track bg-track"}`}
     >
       {status === "draft" ? t.draft : t.closed}
     </span>
@@ -97,6 +121,7 @@ export function StatusBadge({ status }: { status: PollStatus }) {
 export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
   const locale = useLocale();
   const t = messages(locale);
+  const [activeKey, setActiveKey] = useState<string | null>(null);
 
   const hourFormat = new Intl.DateTimeFormat(locale, {
     month: "short",
@@ -126,24 +151,36 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
 
   const max = Math.max(...buckets.map((b) => b.count), 1);
 
+  const active =
+    buckets.find((b) => b.key === activeKey) ??
+    buckets.findLast((b) => b.count === max) ??
+    buckets[buckets.length - 1];
+
   return (
     <figure>
       <figcaption className="mb-3 font-mono text-xs text-muted">
         {t.votesPerHour} ({t.peak} {max})
         {start > keyToMs(keys[0]) ? `, ${t.last} ${MAX_HOURS} h` : ""}
       </figcaption>
+      <p aria-hidden className="mb-2 font-mono text-sm tabular-nums">
+        {active.label}: {active.count} {active.count === 1 ? t.vote : t.votes}
+      </p>
       <div
-        className="flex h-40 items-end gap-0.5 border-b border-border"
+        className="flex h-40 touch-pan-y items-end gap-0.5 border-b border-border"
         aria-hidden
+        onPointerLeave={(e) => {
+          if (e.pointerType === "mouse") setActiveKey(null);
+        }}
       >
         {buckets.map((b) => (
           <div
             key={b.key}
-            title={`${b.label}: ${b.count} ${b.count === 1 ? t.vote : t.votes}`}
-            className="group flex h-full flex-1 items-end"
+            onPointerEnter={() => setActiveKey(b.key)}
+            onPointerDown={() => setActiveKey(b.key)}
+            className="flex h-full flex-1 items-end"
           >
             <div
-              className="w-full rounded-t-bar bg-signal group-hover:bg-signal-hover"
+              className={`w-full rounded-t-bar ${b.key === active.key ? "bg-signal-hover" : "bg-signal"}`}
               style={{ height: b.count ? `${(b.count / max) * 100}%` : 0 }}
             />
           </div>
@@ -154,7 +191,7 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
         <span>{buckets[buckets.length - 1].label}</span>
       </div>
       <details className="mt-2 text-sm">
-        <summary className="cursor-pointer text-muted hover:text-foreground">
+        <summary className="cursor-pointer text-muted hover:text-foreground pointer-coarse:py-3">
           {t.showTable}
         </summary>
         <table className="mt-2 w-full text-left">
