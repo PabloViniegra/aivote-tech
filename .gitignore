@@ -47,7 +47,8 @@ opencode.json
 .agents/
 .claude/
 skills-lock.json
-.impeccable/
+.impeccable/*
+!.impeccable/design-full.md
 
 # firebase
 /.firebase/

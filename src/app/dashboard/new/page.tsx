@@ -17,5 +17,6 @@ export default function NewPollPage() {
 
 async function RequireUser() {
   if (!(await getSessionUser())) redirect("/login");
+
   return null;
 }

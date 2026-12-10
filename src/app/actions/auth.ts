@@ -10,12 +10,15 @@ const MAX_TOKEN_AGE_S = 5 * 60;
 
 export async function createSession(idToken: string) {
   const decoded = await adminAuth.verifyIdToken(idToken);
+
   if (Date.now() / 1000 - decoded.auth_time > MAX_TOKEN_AGE_S) {
     return { ok: false, message: "Sign-in expired, try again." };
   }
+
   const session = await adminAuth.createSessionCookie(idToken, {
     expiresIn: SESSION_MS,
   });
+
   (await cookies()).set(SESSION_COOKIE, session, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

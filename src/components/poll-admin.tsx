@@ -21,6 +21,7 @@ export function PollAdmin({
     startTransition(async () => setResult(await fn(pollId)));
 
   if (agg.kind === "loading") return <p aria-busy>Loading…</p>;
+
   if (agg.kind === "error")
     return <p role="alert">Could not load live data.</p>;
 

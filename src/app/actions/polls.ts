@@ -16,9 +16,11 @@ export async function createPoll(
   formData: FormData,
 ): Promise<ActionState> {
   const user = await getSessionUser();
+
   if (!user) redirect("/login");
 
   const question = String(formData.get("question") ?? "").trim();
+
   const labels = formData
     .getAll("option")
     .map((v) => String(v).trim())
@@ -27,12 +29,15 @@ export async function createPoll(
   if (!question || question.length > 200) {
     return { ok: false, message: "Question must be 1–200 characters." };
   }
+
   if (labels.length < 2 || labels.length > 10) {
     return { ok: false, message: "Add between 2 and 10 options." };
   }
+
   if (labels.some((l) => l.length > 100)) {
     return { ok: false, message: "Options must be at most 100 characters." };
   }
+
   if (new Set(labels.map((l) => l.toLowerCase())).size !== labels.length) {
     return { ok: false, message: "Options must be unique." };
   }
@@ -44,17 +49,21 @@ export async function createPoll(
     status: "draft",
     createdAt: FieldValue.serverTimestamp(),
   });
+
   redirect(`/dashboard/${ref.id}`);
 }
 
 async function transition(pollId: string, from: PollStatus, to: PollStatus) {
   const user = await getSessionUser();
+
   if (!user) return { ok: false, message: "Sign in again." };
 
   const poll = await readPoll(pollId);
+
   if (!poll || poll.ownerId !== user.uid) {
     return { ok: false, message: "Poll not found." };
   }
+
   if (poll.status !== from) {
     return { ok: false, message: `Poll is already ${poll.status}.` };
   }
@@ -65,6 +74,7 @@ async function transition(pollId: string, from: PollStatus, to: PollStatus) {
     [`${to}At`]: FieldValue.serverTimestamp(),
   });
   const aggRef = db.collection("aggregates").doc(pollId);
+
   if (to === "open") {
     batch.set(aggRef, {
       status: "open",
@@ -75,7 +85,9 @@ async function transition(pollId: string, from: PollStatus, to: PollStatus) {
   } else {
     batch.update(aggRef, { status: to });
   }
+
   await batch.commit();
+
   return { ok: true, message: to === "open" ? "Published." : "Closed." };
 }
 
@@ -94,9 +106,11 @@ export async function vote(
 ): Promise<ActionState> {
   const optionId = String(formData.get("optionId") ?? "");
   const poll = await readPoll(pollId);
+
   if (!poll || poll.status !== "open") {
     return { ok: false, message: "This poll is not accepting votes." };
   }
+
   if (!poll.options.some((o) => o.id === optionId)) {
     return { ok: false, message: "Pick an option." };
   }
@@ -104,6 +118,7 @@ export async function vote(
   const user = await getSessionUser();
   const jar = await cookies();
   let voterKey = user?.uid ?? jar.get(VOTER_COOKIE)?.value;
+
   if (!voterKey) {
     voterKey = crypto.randomUUID();
     jar.set(VOTER_COOKIE, voterKey, {
@@ -133,10 +148,12 @@ export async function vote(
   try {
     await batch.commit();
   } catch (err) {
-    if ((err as { code?: number }).code === ALREADY_EXISTS) {
+    if (err instanceof Error && "code" in err && err.code === ALREADY_EXISTS) {
       return { ok: false, message: "You have already voted in this poll." };
     }
+
     throw err;
   }
+
   return { ok: true, message: "Thanks, your vote was counted." };
 }

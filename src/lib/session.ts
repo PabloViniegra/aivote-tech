@@ -9,11 +9,14 @@ export const SESSION_COOKIE = "__session";
 
 export const getSessionUser = cache(async () => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
+
   if (!token) return null;
   // verifySessionCookie reads Date.now() to check expiry, which Cache Components rejects during prerender.
   await io();
+
   try {
     const decoded = await adminAuth.verifySessionCookie(token);
+
     return { uid: decoded.uid, email: decoded.email ?? null };
   } catch {
     return null;

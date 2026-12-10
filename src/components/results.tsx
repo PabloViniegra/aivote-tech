@@ -35,6 +35,7 @@ export function Distribution({
       {options.map((o) => {
         const count = data.counts[o.id] ?? 0;
         const pct = data.total ? Math.round((count / data.total) * 100) : 0;
+
         return (
           <li key={o.id}>
             <div className="flex justify-between gap-4 text-sm">
@@ -58,19 +59,24 @@ export function Distribution({
 
 export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
   const keys = Object.keys(hourly).sort();
+
   if (!keys.length) {
     return <p className="text-sm text-muted">No votes yet.</p>;
   }
+
   const end = Math.max(
     keyToMs(msToKey(Date.now())),
     keyToMs(keys[keys.length - 1]),
   );
+
   const start = Math.max(keyToMs(keys[0]), end - (MAX_HOURS - 1) * HOUR_MS);
   const buckets: { key: string; label: string; count: number }[] = [];
+
   for (let t = start; t <= end; t += HOUR_MS) {
     const key = msToKey(t);
     buckets.push({ key, label: hourFormat.format(t), count: hourly[key] ?? 0 });
   }
+
   const max = Math.max(...buckets.map((b) => b.count), 1);
 
   return (
@@ -110,14 +116,16 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
             </tr>
           </thead>
           <tbody>
-            {buckets
-              .filter((b) => b.count)
-              .map((b) => (
-                <tr key={b.key}>
-                  <td>{b.label}</td>
-                  <td className="tabular-nums">{b.count}</td>
-                </tr>
-              ))}
+            {buckets.flatMap((b) =>
+              b.count
+                ? [
+                    <tr key={b.key}>
+                      <td>{b.label}</td>
+                      <td className="tabular-nums">{b.count}</td>
+                    </tr>,
+                  ]
+                : [],
+            )}
           </tbody>
         </table>
       </details>

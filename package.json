@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "biome check",
+    "lint": "biome check && oxlint",
     "format": "biome format --write"
   },
   "dependencies": {
@@ -19,11 +19,13 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.2",
+    "@oxlint/plugins": "1.97.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
+    "oxlint": "1.97.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },

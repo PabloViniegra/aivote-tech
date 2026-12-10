@@ -25,9 +25,12 @@ export default function DashboardPage() {
 
 async function PollList() {
   const user = await getSessionUser();
+
   if (!user) redirect("/login");
   const polls = await listPollsByOwner(user.uid);
+
   if (!polls.length) return <p>No polls yet.</p>;
+
   return (
     <ul className="divide-y divide-track">
       {polls.map((p) => (

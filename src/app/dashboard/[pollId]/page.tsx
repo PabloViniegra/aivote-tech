@@ -19,9 +19,12 @@ async function ManagePoll({
 }: Pick<PageProps<"/dashboard/[pollId]">, "params">) {
   const { pollId } = await params;
   const user = await getSessionUser();
+
   if (!user) redirect("/login");
   const poll = await getPollContent(pollId);
+
   if (!poll || poll.ownerId !== user.uid) notFound();
+
   return (
     <section className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">{poll.question}</h1>

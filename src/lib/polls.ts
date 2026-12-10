@@ -25,6 +25,8 @@ function toPoll(id: string, data: PollDoc): Poll {
 
 export async function readPoll(id: string) {
   const snap = await db.collection("polls").doc(id).get();
+
+  // SAFETY: polls are written only by the createPoll Server Action with this shape; client writes are denied by firestore.rules.
   return snap.exists ? toPoll(snap.id, snap.data() as PollDoc) : null;
 }
 
@@ -34,6 +36,7 @@ export async function getPollContent(id: string) {
   "use cache";
   cacheLife("max");
   cacheTag(`poll:${id}`);
+
   return readPoll(id);
 }
 
@@ -44,5 +47,7 @@ export async function listPollsByOwner(ownerId: string) {
     .orderBy("createdAt", "desc")
     .limit(50)
     .get();
+
+  // SAFETY: polls are written only by the createPoll Server Action with this shape; client writes are denied by firestore.rules.
   return snap.docs.map((d) => toPoll(d.id, d.data() as PollDoc));
 }
