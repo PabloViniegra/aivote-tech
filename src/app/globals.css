@@ -34,6 +34,7 @@
   --container-auth: 26rem;
   --container-wide: 68rem;
   --ease-telemetry: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @theme inline {
@@ -86,9 +87,16 @@ body {
   background: var(--foreground);
   color: var(--background);
   padding: 0.5rem 1.25rem;
-  transition: opacity 150ms var(--ease-telemetry);
-  &:hover {
-    opacity: 0.85;
+  transition:
+    opacity 150ms var(--ease-telemetry),
+    scale 160ms var(--ease-out);
+  @media (hover: hover) {
+    &:hover {
+      opacity: 0.85;
+    }
+  }
+  &:active:not(:disabled) {
+    scale: 0.97;
   }
   &:disabled {
     opacity: 0.5;
@@ -107,9 +115,16 @@ body {
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   padding: calc(0.5rem - 1px) calc(1.25rem - 1px);
-  transition: border-color 150ms var(--ease-telemetry);
-  &:hover {
-    border-color: var(--foreground);
+  transition:
+    border-color 150ms var(--ease-telemetry),
+    scale 160ms var(--ease-out);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--foreground);
+    }
+  }
+  &:active:not(:disabled) {
+    scale: 0.97;
   }
   &:disabled {
     opacity: 0.5;
@@ -128,8 +143,10 @@ body {
   padding: 0.5rem 0.75rem;
   font-size: 1rem;
   transition: border-color 150ms var(--ease-telemetry);
-  &:hover {
-    border-color: var(--muted);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--muted);
+    }
   }
   &:focus-visible {
     border-color: var(--foreground);
@@ -149,8 +166,28 @@ body {
   }
 }
 
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
 @utility animate-rise {
-  animation: rise 240ms var(--ease-telemetry) both;
+  animation: rise 240ms var(--ease-out) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: fade;
+  }
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@utility animate-swap {
+  animation: swap 160ms var(--ease-out);
 }
 
 @keyframes flash {
@@ -171,5 +208,5 @@ body {
 }
 
 @utility animate-beat {
-  animation: beat 600ms var(--ease-telemetry);
+  animation: beat 600ms var(--ease-out);
 }

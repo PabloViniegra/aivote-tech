@@ -68,8 +68,8 @@ export function LivePreview({
                     )}
                     <span
                       aria-hidden
-                      className="absolute bottom-0 left-0 h-0.5 bg-signal transition-[width] duration-500 ease-telemetry"
-                      style={{ width: `${pct}%` }}
+                      className="absolute bottom-0 left-0 h-0.5 w-full translate-x-(--bar) bg-signal transition-[translate] duration-500 ease-out starting:-translate-x-full motion-reduce:transition-none"
+                      style={{ "--bar": `${pct - 100}%` }}
                     />
                   </Link>
                 </li>

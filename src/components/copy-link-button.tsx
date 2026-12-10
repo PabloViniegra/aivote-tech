@@ -25,7 +25,9 @@ export function CopyLinkButton({ url }: { url: string }) {
         onClick={copyLink}
         className="btn-secondary text-sm"
       >
-        {copy === "copied" ? t.copied : t.copyLink}
+        <span className={copy === "copied" ? "animate-swap" : undefined}>
+          {copy === "copied" ? t.copied : t.copyLink}
+        </span>
       </button>
       <output className="sr-only">
         {copy === "copied" ? t.linkCopied : ""}

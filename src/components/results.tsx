@@ -56,7 +56,7 @@ export function Distribution({
         return (
           <li
             key={o.id}
-            className={`flex flex-col ${stage ? "gap-3" : "gap-1.5"} ${mine && fresh ? "-mx-2 rounded-control px-2 py-1 -my-1 motion-safe:animate-flash" : ""}`}
+            className={`flex flex-col ${stage ? "gap-3" : "gap-1.5"} ${mine && fresh ? "-mx-2 rounded-control px-2 py-1 -my-1 animate-flash" : ""}`}
           >
             <div
               className={`flex items-baseline justify-between gap-4 ${stage ? "text-[clamp(1.25rem,2.4vw,2.25rem)] leading-tight" : ""}`}
@@ -84,8 +84,8 @@ export function Distribution({
               className={`overflow-hidden rounded-pill bg-track ${stage ? "h-4" : "h-2"}`}
             >
               <div
-                className={`h-full rounded-pill transition-[width] duration-500 ease-telemetry ${leading || mine ? "bg-signal" : "bg-signal/60"}`}
-                style={{ width: `${pct}%` }}
+                className={`h-full translate-x-(--bar) rounded-pill transition-[translate] duration-500 ease-out starting:-translate-x-full motion-reduce:transition-none ${leading || mine ? "bg-signal" : "bg-signal/60"}`}
+                style={{ "--bar": `${pct - 100}%` }}
               />
             </div>
           </li>
