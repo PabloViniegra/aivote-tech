@@ -20,43 +20,43 @@ colors:
   track-surface-dark: "#27272a"
 typography:
   display:
-    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, sans-serif"
+    fontFamily: "Mona Sans, ui-sans-serif, system-ui, -apple-system, sans-serif"
     fontSize: "2.25rem"
     fontWeight: 600
     lineHeight: 1.11
     letterSpacing: "-0.025em"
   hero-display:
-    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, sans-serif"
+    fontFamily: "Mona Sans, ui-sans-serif, system-ui, -apple-system, sans-serif"
     fontSize: "3.75rem"
     fontWeight: 600
     lineHeight: 1.05
     letterSpacing: "-0.025em"
   headline:
-    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, sans-serif"
+    fontFamily: "Mona Sans, ui-sans-serif, system-ui, -apple-system, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 600
     lineHeight: 1.33
     letterSpacing: "0em"
   title:
-    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, sans-serif"
+    fontFamily: "Mona Sans, ui-sans-serif, system-ui, -apple-system, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 600
     lineHeight: 1.56
     letterSpacing: "0em"
   body:
-    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, sans-serif"
+    fontFamily: "Mona Sans, ui-sans-serif, system-ui, -apple-system, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "0em"
   label:
-    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, sans-serif"
+    fontFamily: "Mona Sans, ui-sans-serif, system-ui, -apple-system, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.43
     letterSpacing: "0em"
   caption:
-    fontFamily: "Geist, ui-sans-serif, system-ui, -apple-system, sans-serif"
+    fontFamily: "Mona Sans, ui-sans-serif, system-ui, -apple-system, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.33
@@ -120,7 +120,7 @@ components:
 <!-- impeccable:design-map -->
 Name: AIVote
 Colors: primary: signal-blue #2563eb; neutral: paper-white #ffffff; semantic: alert-red #b91c1c; primary: signal-blue-hover #1e40af; primary: signal-blue-dark #60a5fa (+11 more in the sidecar)
-Fonts: Geist (display, hero-display, headline, title, body, label, caption)
+Fonts: Mona Sans (display, hero-display, headline, title, body, label, caption; h1/h2 at 115% width); Martian Mono (eyebrow, data, at 87.5% width)
 Spacing: xs 4px, sm 8px, md 12px, base 16px, lg 24px, xl 32px, hero 64px
 Radius: bar 4px, control 8px, pill 9999px
 North Star: "The Live Tally Sheet"

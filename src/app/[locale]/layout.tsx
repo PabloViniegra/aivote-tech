@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Martian_Mono, Mona_Sans } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LanguageLink } from "@/components/language-link";
@@ -11,14 +11,16 @@ import { getLocale } from "@/lib/locale";
 import { getSessionUser } from "@/lib/session";
 import "../globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const monaSans = Mona_Sans({
+  variable: "--font-mona-sans",
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const martianMono = Martian_Mono({
+  variable: "--font-martian-mono",
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
 });
 
 export function generateStaticParams() {
@@ -40,7 +42,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${monaSans.variable} ${martianMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans">
         <LocaleContext value={locale}>

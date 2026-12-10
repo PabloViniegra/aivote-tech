@@ -48,15 +48,23 @@
   --color-signal-hover: var(--signal-hover);
   --color-alert: var(--alert);
   --font-sans:
-    var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+    var(--font-mona-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono:
-    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+    var(--font-martian-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+:where(h1, h2) {
+  font-stretch: 115%;
+}
+
+:where(.font-mono) {
+  font-stretch: 87.5%;
 }
 
 ::selection {
@@ -71,9 +79,10 @@ body {
 
 @utility eyebrow {
   font-family: var(--font-mono);
+  font-stretch: 87.5%;
   font-size: 0.75rem;
   line-height: 1rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -209,4 +218,39 @@ body {
 
 @utility animate-beat {
   animation: beat 600ms var(--ease-out);
+}
+
+@keyframes tally-bar {
+  40% {
+    scale: 1 0.55;
+  }
+}
+
+@keyframes tally-strike {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.logo-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.logo:hover, :focus-visible > .logo) .logo-bar {
+    animation: tally-bar 320ms var(--ease-out) var(--tally-delay, 0ms) both;
+  }
+  :is(.logo:hover, :focus-visible > .logo) .logo-strike {
+    animation: tally-strike 360ms var(--ease-out) 220ms both;
+  }
+  .logo-bar:nth-child(2) {
+    --tally-delay: 40ms;
+  }
+  .logo-bar:nth-child(3) {
+    --tally-delay: 80ms;
+  }
+  .logo-bar:nth-child(4) {
+    --tally-delay: 120ms;
+  }
 }
