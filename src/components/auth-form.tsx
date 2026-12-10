@@ -23,6 +23,7 @@ import {
 } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { createSession } from "@/app/actions/auth";
+import { FormError } from "@/components/form-error";
 import {
   PASSWORD_RULES,
   type SignInValues,
@@ -101,6 +102,26 @@ async function signInWithGoogle(next: string | undefined, fallback: string) {
   }
 }
 
+function useEmailVerification(next: string | undefined) {
+  const [unverified, setUnverified] = useState<PendingVerification | null>(
+    null,
+  );
+
+  const verification = unverified && (
+    <VerifyEmail
+      user={unverified.user}
+      initialNotice={unverified.notice}
+      next={next}
+      onBack={() => {
+        setUnverified(null);
+        void signOut(getClientAuth());
+      }}
+    />
+  );
+
+  return { verification, setUnverified };
+}
+
 export function SignInForm({
   next,
   verified,
@@ -108,10 +129,7 @@ export function SignInForm({
   next?: string;
   verified: boolean;
 }) {
-  const [unverified, setUnverified] = useState<PendingVerification | null>(
-    null,
-  );
-
+  const { verification, setUnverified } = useEmailVerification(next);
   const [googlePending, startGoogle] = useTransition();
 
   const {
@@ -154,19 +172,7 @@ export function SignInForm({
     }
   });
 
-  if (unverified) {
-    return (
-      <VerifyEmail
-        user={unverified.user}
-        initialNotice={unverified.notice}
-        next={next}
-        onBack={() => {
-          setUnverified(null);
-          void signOut(getClientAuth());
-        }}
-      />
-    );
-  }
+  if (verification) return verification;
 
   return (
     <div className="flex flex-col gap-6">
@@ -207,7 +213,7 @@ export function SignInForm({
             {...register("password")}
           />
         </fieldset>
-        <FormError message={errors.root?.message} />
+        {errors.root?.message && <FormError message={errors.root.message} />}
         <button type="submit" disabled={busy} className="btn-primary mt-2">
           {isSubmitting ? "Signing in…" : "Sign in"}
         </button>
@@ -223,10 +229,7 @@ export function SignInForm({
 }
 
 export function SignUpForm({ next }: { next?: string }) {
-  const [unverified, setUnverified] = useState<PendingVerification | null>(
-    null,
-  );
-
+  const { verification, setUnverified } = useEmailVerification(next);
   const [googlePending, startGoogle] = useTransition();
 
   const {
@@ -275,19 +278,7 @@ export function SignUpForm({ next }: { next?: string }) {
     }
   });
 
-  if (unverified) {
-    return (
-      <VerifyEmail
-        user={unverified.user}
-        initialNotice={unverified.notice}
-        next={next}
-        onBack={() => {
-          setUnverified(null);
-          void signOut(getClientAuth());
-        }}
-      />
-    );
-  }
+  if (verification) return verification;
 
   return (
     <div className="flex flex-col gap-6">
@@ -357,7 +348,7 @@ export function SignUpForm({ next }: { next?: string }) {
             {...register("confirm")}
           />
         </fieldset>
-        <FormError message={errors.root?.message} />
+        {errors.root?.message && <FormError message={errors.root.message} />}
         <button type="submit" disabled={busy} className="btn-primary mt-2">
           {isSubmitting ? "Creating account…" : "Create account"}
         </button>
@@ -573,19 +564,6 @@ function Field({
         </p>
       )}
     </div>
-  );
-}
-
-function FormError({ message }: { message: string | undefined }) {
-  if (!message) return null;
-
-  return (
-    <p
-      role="alert"
-      className="rounded-control border border-alert/40 px-4 py-3 text-sm text-alert"
-    >
-      {message}
-    </p>
   );
 }
 

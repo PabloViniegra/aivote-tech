@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { createPoll } from "@/app/actions/polls";
+import { FormError } from "@/components/form-error";
 
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 10;
@@ -83,14 +84,7 @@ export function CreatePollForm() {
         )}
       </fieldset>
 
-      {state && !state.ok && (
-        <p
-          role="alert"
-          className="rounded-control border border-alert/40 px-4 py-3 text-sm text-alert"
-        >
-          {state.message}
-        </p>
-      )}
+      {state && !state.ok && <FormError message={state.message} />}
 
       <div className="flex items-center gap-4 border-t border-border pt-6">
         <button type="submit" disabled={pending} className="btn-primary">

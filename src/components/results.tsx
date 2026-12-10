@@ -118,7 +118,7 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
     <figure>
       <figcaption className="mb-3 font-mono text-xs text-muted">
         Votes per hour (peak {max})
-        {keys.length && start > keyToMs(keys[0]) ? `, last ${MAX_HOURS} h` : ""}
+        {start > keyToMs(keys[0]) ? `, last ${MAX_HOURS} h` : ""}
       </figcaption>
       <div
         className="flex h-40 items-end gap-0.5 border-b border-border"
@@ -153,15 +153,13 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
             </tr>
           </thead>
           <tbody>
-            {buckets.flatMap((b) =>
-              b.count
-                ? [
-                    <tr key={b.key}>
-                      <td>{b.label}</td>
-                      <td className="tabular-nums">{b.count}</td>
-                    </tr>,
-                  ]
-                : [],
+            {buckets.map((b) =>
+              b.count ? (
+                <tr key={b.key}>
+                  <td>{b.label}</td>
+                  <td className="tabular-nums">{b.count}</td>
+                </tr>
+              ) : null,
             )}
           </tbody>
         </table>
