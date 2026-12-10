@@ -58,3 +58,4 @@ firestore-debug.log
 ui-debug.log
 AGENTS.md
 GEMINI.md
+graphify-out/
