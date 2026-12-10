@@ -8,6 +8,7 @@ import { Logo } from "@/components/logo";
 import { SessionNav } from "@/components/session-nav";
 import { LOCALES, localizedPath, messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { getSessionUser } from "@/lib/session";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -70,7 +71,7 @@ export default async function RootLayout({
               <Logo />
               <p className="text-pretty">{t.tagline}</p>
               <Suspense>
-                <LanguageLink />
+                <FooterLanguageLink />
               </Suspense>
             </div>
           </footer>
@@ -78,4 +79,10 @@ export default async function RootLayout({
       </body>
     </html>
   );
+}
+
+async function FooterLanguageLink() {
+  const user = await getSessionUser();
+
+  return <LanguageLink signedIn={user !== null} />;
 }

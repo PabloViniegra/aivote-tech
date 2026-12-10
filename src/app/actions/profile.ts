@@ -38,7 +38,16 @@ export async function saveLanguage(
   }
 
   if (preferred.data !== currentLocale)
-    redirect(localizedPath(preferred.data, "/profile"));
+    redirect(`${localizedPath(preferred.data, "/profile")}?saved=1`);
 
   return { ok: true, message: t.saved, locale: preferred.data };
+}
+
+export async function rememberLanguage(locale: string) {
+  const preferred = localeSchema.safeParse(locale);
+  const user = await getSessionUser();
+
+  if (!preferred.success || !user) return;
+
+  await writePreferredLocale(user.uid, preferred.data).catch(() => undefined);
 }

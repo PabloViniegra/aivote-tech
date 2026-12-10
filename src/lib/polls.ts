@@ -42,6 +42,22 @@ export async function listPollsByOwner(ownerId: string) {
   return snap.docs.map((d) => toPoll(d.id, d.data() as PollDoc));
 }
 
+const POLL_STATUSES: PollStatus[] = ["open", "draft", "closed"];
+
+export async function countPollsByStatus(ownerId: string) {
+  const owned = db.collection("polls").where("ownerId", "==", ownerId);
+
+  const counts = await Promise.all(
+    POLL_STATUSES.map(async (status) => {
+      const snap = await owned.where("status", "==", status).count().get();
+
+      return [status, snap.data().count] as const;
+    }),
+  );
+
+  return new Map<PollStatus, number>(counts);
+}
+
 export async function readTotals(pollIds: string[]) {
   if (!pollIds.length) return new Map<string, number>();
 
