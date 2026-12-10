@@ -4,6 +4,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/firebase/admin";
+import { parsePollDraft, voteSelectionError } from "@/lib/poll-input";
 import { readPoll, responseId } from "@/lib/polls";
 import { getSessionUser } from "@/lib/session";
 import type { ActionState, PollStatus } from "@/lib/types";
@@ -18,33 +19,14 @@ export async function createPoll(
 
   if (!user) redirect("/login");
 
-  const question = String(formData.get("question") ?? "").trim();
+  const draft = parsePollDraft(formData);
 
-  const labels = formData
-    .getAll("option")
-    .map((v) => String(v).trim())
-    .filter(Boolean);
-
-  if (!question || question.length > 200) {
-    return { ok: false, message: "Question must be 1–200 characters." };
-  }
-
-  if (labels.length < 2 || labels.length > 10) {
-    return { ok: false, message: "Add between 2 and 10 options." };
-  }
-
-  if (labels.some((l) => l.length > 100)) {
-    return { ok: false, message: "Options must be at most 100 characters." };
-  }
-
-  if (new Set(labels.map((l) => l.toLowerCase())).size !== labels.length) {
-    return { ok: false, message: "Options must be unique." };
-  }
+  if (!draft.ok) return draft;
 
   const ref = await db.collection("polls").add({
     ownerId: user.uid,
-    question,
-    options: labels.map((label, i) => ({ id: `o${i}`, label })),
+    question: draft.question,
+    options: draft.labels.map((label, i) => ({ id: `o${i}`, label })),
     status: "draft",
     createdAt: FieldValue.serverTimestamp(),
   });
@@ -106,13 +88,9 @@ export async function vote(
   const optionId = String(formData.get("optionId") ?? "");
   const poll = await readPoll(pollId);
 
-  if (!poll || poll.status !== "open") {
-    return { ok: false, message: "This poll is not accepting votes." };
-  }
+  const selectionError = voteSelectionError(poll, optionId);
 
-  if (!poll.options.some((o) => o.id === optionId)) {
-    return { ok: false, message: "Pick an option." };
-  }
+  if (selectionError) return { ok: false, message: selectionError };
 
   const user = await getSessionUser();
 

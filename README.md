@@ -65,6 +65,7 @@ Defined in [package.json](package.json):
 | `pnpm build` | Create a production build |
 | `pnpm start` | Serve the production build |
 | `pnpm lint` | Run Biome lint and format checks (`biome check`) |
+| `pnpm test` | Run unit tests with Node.js 24, with no Firebase setup required |
 | `pnpm format` | Format files in place with Biome (`biome format --write`) |
 | `pnpm seed` | Create the featured AI-usage polls in Firestore (idempotent; `FEATURED_OWNER_UID` sets the owner) |
 

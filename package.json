@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "biome check && oxlint",
+    "test": "node --test",
     "format": "biome format --write",
     "seed": "node --env-file-if-exists=.env.local scripts/seed-featured.mts"
   },
