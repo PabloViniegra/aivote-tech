@@ -1,46 +1,57 @@
 import { z } from "zod";
-
-const email = z
-  .string()
-  .trim()
-  .min(1, "Enter your email.")
-  .pipe(z.email("Enter a valid email address."));
+import { type Locale, messages } from "./i18n.ts";
 
 export const PASSWORD_RULES = [
   {
     id: "length",
-    label: "At least 8 characters",
+    label: "passwordLength",
     test: (v: string) => v.length >= 8,
   },
-  { id: "letter", label: "One letter", test: (v: string) => /\p{L}/u.test(v) },
-  { id: "number", label: "One number", test: (v: string) => /\d/.test(v) },
+  {
+    id: "letter",
+    label: "passwordLetter",
+    test: (v: string) => /\p{L}/u.test(v),
+  },
+  { id: "number", label: "passwordNumber", test: (v: string) => /\d/.test(v) },
 ] as const;
 
-export const signInSchema = z.object({
-  email,
-  password: z.string().min(1, "Enter your password."),
-});
+function buildAuthSchemas(locale: Locale) {
+  const t = messages(locale);
 
-export const signUpSchema = z
-  .object({
-    name: z
-      .string()
-      .trim()
-      .min(2, "Enter your name.")
-      .max(60, "Keep your name under 60 characters."),
+  const email = z
+    .string()
+    .trim()
+    .min(1, t.enterEmail)
+    .pipe(z.email(t.invalidEmail));
+
+  const signIn = z.object({
     email,
-    password: z
-      .string()
-      .refine(
-        (v) => PASSWORD_RULES.every((r) => r.test(v)),
-        "Use at least 8 characters with a letter and a number.",
-      ),
-    confirm: z.string().min(1, "Repeat your password."),
-  })
-  .refine((v) => v.password === v.confirm, {
-    path: ["confirm"],
-    message: "Passwords don't match.",
+    password: z.string().min(1, t.enterPassword),
   });
+
+  const signUp = z
+    .object({
+      name: z.string().trim().min(2, t.enterName).max(60, t.nameLimit),
+      email,
+      password: z
+        .string()
+        .refine((v) => PASSWORD_RULES.every((r) => r.test(v)), t.passwordRules),
+      confirm: z.string().min(1, t.repeatPassword),
+    })
+    .refine((v) => v.password === v.confirm, {
+      path: ["confirm"],
+      message: t.passwordMismatch,
+    });
+
+  return { signIn, signUp };
+}
+
+export const authSchemas = {
+  en: buildAuthSchemas("en"),
+  es: buildAuthSchemas("es"),
+};
+
+export const { signIn: signInSchema, signUp: signUpSchema } = authSchemas.en;
 
 export type SignInValues = z.infer<typeof signInSchema>;
 

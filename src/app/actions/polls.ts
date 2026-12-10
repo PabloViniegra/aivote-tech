@@ -2,65 +2,85 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { localizedPath, loginPath, messages, parseLocale } from "@/lib/i18n";
 import { parsePollDraft } from "@/lib/poll-input";
 import { insertPoll, recordVote, transitionPoll } from "@/lib/poll-mutations";
 import { getSessionUser } from "@/lib/session";
 import type { ActionState } from "@/lib/types";
 
 export async function createPoll(
+  language: string,
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
   const user = await getSessionUser();
 
-  if (!user) redirect("/login");
+  const locale = parseLocale(language);
 
-  const draft = parsePollDraft(formData);
+  if (!user) redirect(loginPath(locale, "/dashboard/new"));
+
+  const draft = parsePollDraft(formData, locale);
 
   if (!draft.ok) return draft;
 
   const pollId = await insertPoll(user.uid, draft.question, draft.labels);
 
-  redirect(`/dashboard/${pollId}`);
+  redirect(localizedPath(locale, `/dashboard/${pollId}`));
 }
 
-async function transition(pollId: string, to: "open" | "closed") {
+async function transition(
+  pollId: string,
+  to: "open" | "closed",
+  language: string,
+) {
+  const locale = parseLocale(language);
+  const t = messages(locale);
   const user = await getSessionUser();
 
-  if (!user) return { ok: false, message: "Sign in again." };
+  if (!user) return { ok: false, message: t.signInAgainError };
 
-  return transitionPoll(pollId, user.uid, to);
+  return transitionPoll(pollId, user.uid, to, locale);
 }
 
-export async function publishPoll(pollId: string): Promise<ActionState> {
-  return transition(pollId, "open");
+export async function publishPoll(
+  pollId: string,
+  language: string,
+): Promise<ActionState> {
+  return transition(pollId, "open", language);
 }
 
-export async function closePoll(pollId: string): Promise<ActionState> {
-  return transition(pollId, "closed");
+export async function closePoll(
+  pollId: string,
+  language: string,
+): Promise<ActionState> {
+  return transition(pollId, "closed", language);
 }
 
 export async function vote(
   pollId: string,
+  language: string,
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
   const user = await getSessionUser();
 
-  if (!user) return { ok: false, message: "Sign in to vote." };
+  const locale = parseLocale(language);
+  const t = messages(locale);
+
+  if (!user) return { ok: false, message: t.signInToVoteError };
 
   if (!user.emailVerified) {
-    return { ok: false, message: "Verify your email to vote." };
+    return { ok: false, message: t.verifyToVoteError };
   }
 
   const optionId = String(formData.get("optionId") ?? "");
-  const result = await recordVote(pollId, user.uid, optionId);
+  const result = await recordVote(pollId, user.uid, optionId, locale);
 
   if (result === "duplicate") {
     // Re-render the page so the server-read prior vote replaces the stale form.
     refresh();
 
-    return { ok: false, message: "You have already voted in this poll." };
+    return { ok: false, message: t.duplicateVote };
   }
 
   return result;

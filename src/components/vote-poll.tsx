@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { vote } from "@/app/actions/polls";
+import { useLocale } from "@/components/locale-provider";
 import { Distribution, StatusBadge } from "@/components/results";
+import { localizedPath, loginPath, messages } from "@/lib/i18n";
 import type { PollOption } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
 
@@ -22,18 +24,20 @@ export function VotePoll({
   options: PollOption[];
   viewer: Viewer;
 }) {
+  const locale = useLocale();
+  const t = messages(locale);
   const agg = useAggregate(pollId);
   const [selected, setSelected] = useState<string | null>(null);
 
   const [state, action, pending] = useActionState(
-    vote.bind(null, pollId),
+    vote.bind(null, pollId, locale),
     null,
   );
 
   if (agg.kind === "loading") {
     return (
       <div aria-busy>
-        <span className="sr-only">Loading poll…</span>
+        <span className="sr-only">{t.loadingPoll}</span>
         <OptionsSkeleton count={options.length} />
       </div>
     );
@@ -45,7 +49,7 @@ export function VotePoll({
         role="alert"
         className="rounded-control border border-alert/40 px-4 py-3 text-alert"
       >
-        Live results couldn't load. Refresh the page to try again.
+        {t.resultsError}
       </p>
     );
   }
@@ -53,10 +57,8 @@ export function VotePoll({
   if (agg.kind === "missing") {
     return (
       <div className="flex flex-col gap-2 rounded-control border border-dashed border-border px-5 py-8 text-center">
-        <p className="font-medium">This poll isn't open yet.</p>
-        <p className="text-sm text-muted">
-          Check back once the organizer publishes it.
-        </p>
+        <p className="font-medium">{t.notOpen}</p>
+        <p className="text-sm text-muted">{t.checkBack}</p>
       </div>
     );
   }
@@ -80,7 +82,7 @@ export function VotePoll({
       {canVote && (
         <form action={action} className="flex flex-col gap-5">
           <fieldset className="flex flex-col gap-2" disabled={pending}>
-            <legend className="sr-only">Answers</legend>
+            <legend className="sr-only">{t.answers}</legend>
             {options.map((o, i) => (
               <label
                 key={o.id}
@@ -110,7 +112,7 @@ export function VotePoll({
               disabled={pending || !selected}
               className="btn-primary px-6"
             >
-              {pending ? "Sending…" : "Submit vote"}
+              {pending ? t.sending : t.submitVote}
             </button>
             {state && !state.ok && (
               <output className="text-sm text-alert">{state.message}</output>
@@ -124,11 +126,11 @@ export function VotePoll({
           <CheckMark />
           <span className="flex flex-col gap-1">
             <span className="font-medium">
-              {state?.ok ? state.message : "You've already voted in this poll."}
+              {state?.ok ? state.message : t.alreadyVoted}
             </span>
             {choice && (
               <span className="text-sm text-muted">
-                You picked “{choice.label}”.
+                {t.youPicked} “{choice.label}”.
               </span>
             )}
           </span>
@@ -141,17 +143,17 @@ export function VotePoll({
 
       {!voted && data.status === "closed" && (
         <p className="rounded-control border border-border bg-surface px-5 py-4 font-medium">
-          Voting has closed. Final results are below.
+          {t.votingClosed}
         </p>
       )}
 
       <section aria-labelledby="results" className="flex flex-col gap-5">
         <div className="flex items-end justify-between gap-4 border-b border-border pb-3">
           <div className="flex flex-col gap-1">
-            <span className="eyebrow">Results</span>
+            <span className="eyebrow">{t.results}</span>
             <h2 id="results" className="text-lg font-semibold">
               <span className="tabular-nums">{data.total}</span>{" "}
-              {data.total === 1 ? "vote" : "votes"}
+              {data.total === 1 ? t.vote : t.votes}
             </h2>
           </div>
           <StatusBadge status={data.status} />
@@ -169,17 +171,18 @@ function SignInPrompt({
   next: string;
   unverified: boolean;
 }) {
+  const locale = useLocale();
+  const t = messages(locale);
+  const signIn = loginPath(locale, next);
   const query = `?next=${encodeURIComponent(next)}`;
 
   if (unverified) {
     return (
       <div className="flex flex-col gap-3 rounded-control border border-border bg-surface p-5">
-        <p className="font-medium">Confirm your email to vote</p>
-        <p className="text-sm text-muted">
-          Open the confirmation link we emailed you, then sign in again.
-        </p>
-        <Link href={`/login${query}`} className="btn-primary self-start">
-          Sign in again
+        <p className="font-medium">{t.verifyToVote}</p>
+        <p className="text-sm text-muted">{t.openEmailLink}</p>
+        <Link href={signIn} className="btn-primary self-start">
+          {t.signInAgain}
         </Link>
       </div>
     );
@@ -188,18 +191,18 @@ function SignInPrompt({
   return (
     <div className="flex flex-col gap-4 rounded-control border border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-1">
-        <p className="font-medium">Sign in to cast your vote</p>
-        <p className="text-sm text-muted">
-          One verified account, one vote per poll. Results stay visible to
-          everyone.
-        </p>
+        <p className="font-medium">{t.signInToVote}</p>
+        <p className="text-sm text-muted">{t.votePolicy}</p>
       </div>
       <div className="flex shrink-0 gap-2">
-        <Link href={`/login${query}`} className="btn-primary">
-          Sign in
+        <Link href={signIn} className="btn-primary">
+          {t.signIn}
         </Link>
-        <Link href={`/register${query}`} className="btn-secondary">
-          Create account
+        <Link
+          href={localizedPath(locale, `/register${query}`)}
+          className="btn-secondary"
+        >
+          {t.createAccount}
         </Link>
       </div>
     </div>

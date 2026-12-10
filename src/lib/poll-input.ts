@@ -1,6 +1,8 @@
+import { type Locale, messages } from "./i18n.ts";
 import type { Poll } from "./types";
 
-export function parsePollDraft(formData: FormData) {
+export function parsePollDraft(formData: FormData, locale: Locale = "en") {
+  const t = messages(locale);
   const question = String(formData.get("question") ?? "").trim();
 
   const labels = formData
@@ -11,37 +13,43 @@ export function parsePollDraft(formData: FormData) {
   if (!question || question.length > 200) {
     return {
       ok: false,
-      message: "Question must be 1–200 characters.",
+      message: t.questionLengthError,
     } as const;
   }
 
   if (labels.length < 2 || labels.length > 10) {
-    return { ok: false, message: "Add between 2 and 10 options." } as const;
+    return { ok: false, message: t.optionCountError } as const;
   }
 
   if (labels.some((label) => label.length > 100)) {
     return {
       ok: false,
-      message: "Options must be at most 100 characters.",
+      message: t.optionLengthError,
     } as const;
   }
 
   if (
     new Set(labels.map((label) => label.toLowerCase())).size !== labels.length
   ) {
-    return { ok: false, message: "Options must be unique." } as const;
+    return { ok: false, message: t.optionUniqueError } as const;
   }
 
   return { ok: true, question, labels } as const;
 }
 
-export function voteSelectionError(poll: Poll | null, optionId: string) {
+export function voteSelectionError(
+  poll: Poll | null,
+  optionId: string,
+  locale: Locale = "en",
+) {
+  const t = messages(locale);
+
   if (!poll || poll.status !== "open") {
-    return "This poll is not accepting votes.";
+    return t.notAcceptingVotes;
   }
 
   if (!poll.options.some((option) => option.id === optionId)) {
-    return "Pick an option.";
+    return t.pickOption;
   }
 
   return null;

@@ -1,46 +1,49 @@
 import Link from "next/link";
 import { LivePreview } from "@/components/live-preview";
-import { FEATURED_POLLS } from "@/lib/featured";
+import { featuredPolls } from "@/lib/featured-localized";
+import { localizedPath, messages } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 
-const STEPS = [
-  {
-    title: "Draft",
-    body: "Write one question with 2 to 10 options. Drafts stay private until you publish.",
-  },
-  {
-    title: "Share",
-    body: "Publish and drop the link on a slide. Each verified account gets exactly one vote.",
-  },
-  {
-    title: "Watch",
-    body: "Counts, percentages and votes per hour update the moment each vote lands.",
-  },
-];
+export default async function Home() {
+  const locale = await getLocale();
+  const t = messages(locale);
+  const [spotlight, ...rest] = featuredPolls(locale);
 
-export default function Home() {
-  const [spotlight, ...rest] = FEATURED_POLLS;
+  const steps = [
+    {
+      title: t.draft,
+      body: t.draftStep,
+    },
+    {
+      title: t.share,
+      body: t.shareStep,
+    },
+    {
+      title: t.watch,
+      body: t.watchStep,
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-24">
       <section className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div className="flex flex-col gap-6">
-          <span className="eyebrow">Live polls for developer events</span>
+          <span className="eyebrow">{t.taglineHeading}</span>
           <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            Ask the room.
+            {t.askRoom}
             <br />
-            <span className="text-muted">Watch it answer.</span>
+            <span className="text-muted">{t.watchAnswer}</span>
           </h1>
-          <p className="max-w-lg text-lg text-muted">
-            Create a poll, share the link and see every vote arrive in real
-            time. Built for talks, meetups and community sessions about how
-            developers use AI.
-          </p>
+          <p className="max-w-lg text-lg text-muted">{t.homeIntro}</p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/dashboard/new" className="btn-primary px-6 py-2.5">
-              Create a poll
+            <Link
+              href={localizedPath(locale, "/dashboard/new")}
+              className="btn-primary px-6 py-2.5"
+            >
+              {t.createPoll}
             </Link>
             <a href="#featured" className="btn-secondary px-6 py-2.5">
-              Answer a featured poll
+              {t.answerFeatured}
             </a>
           </div>
         </div>
@@ -56,10 +59,10 @@ export default function Home() {
 
       <section aria-labelledby="how" className="flex flex-col gap-8">
         <h2 id="how" className="eyebrow">
-          How it works
+          {t.how}
         </h2>
         <ol className="grid gap-px overflow-hidden rounded-control border border-border bg-border sm:grid-cols-3">
-          {STEPS.map((step, i) => (
+          {steps.map((step, i) => (
             <li
               key={step.title}
               className="flex flex-col gap-3 bg-background p-6"
@@ -80,29 +83,27 @@ export default function Home() {
         className="flex scroll-mt-20 flex-col gap-8"
       >
         <div className="flex flex-col gap-2">
-          <span className="eyebrow">Featured</span>
+          <span className="eyebrow">{t.featured}</span>
           <h2
             id="featured-title"
             className="text-2xl font-semibold tracking-tight"
           >
-            How developers use AI
+            {t.featuredTitle}
           </h2>
-          <p className="text-muted">
-            Sign in, answer and see the live results.
-          </p>
+          <p className="text-muted">{t.featuredIntro}</p>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2">
           {rest.map((poll) => (
             <li key={poll.id}>
               <Link
-                href={`/p/${poll.id}`}
+                href={localizedPath(locale, `/p/${poll.id}`)}
                 className="group flex h-full flex-col justify-between gap-6 rounded-control border border-border p-5 transition-colors hover:border-foreground"
               >
                 <span className="font-medium text-balance">
                   {poll.question}
                 </span>
                 <span className="flex items-center justify-between font-mono text-xs text-muted">
-                  {poll.options.length} options
+                  {poll.options.length} {t.optionsLower}
                   <span
                     aria-hidden
                     className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"

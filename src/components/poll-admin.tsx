@@ -2,7 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { closePoll, publishPoll } from "@/app/actions/polls";
+import { useLocale } from "@/components/locale-provider";
 import { Distribution, StatusBadge, Timeline } from "@/components/results";
+import { localizedPath, messages } from "@/lib/i18n";
 import type { ActionState, PollOption } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
 
@@ -13,17 +15,19 @@ export function PollAdmin({
   pollId: string;
   options: PollOption[];
 }) {
+  const locale = useLocale();
+  const t = messages(locale);
   const agg = useAggregate(pollId);
   const [result, setResult] = useState<ActionState>(null);
   const [pending, startTransition] = useTransition();
 
-  const run = (fn: (id: string) => Promise<ActionState>) =>
-    startTransition(async () => setResult(await fn(pollId)));
+  const run = (fn: typeof publishPoll) =>
+    startTransition(async () => setResult(await fn(pollId, locale)));
 
   if (agg.kind === "loading") {
     return (
       <div aria-busy className="flex flex-col gap-6">
-        <span className="sr-only">Loading live data…</span>
+        <span className="sr-only">{t.loadingLive}</span>
         <div className="h-24 rounded-control bg-track motion-safe:animate-pulse" />
         <div className="h-48 rounded-control bg-track motion-safe:animate-pulse" />
       </div>
@@ -36,7 +40,7 @@ export function PollAdmin({
         role="alert"
         className="rounded-control border border-alert/40 px-4 py-3 text-alert"
       >
-        Could not load live data. Refresh the page to try again.
+        {t.liveError}
       </p>
     );
   }
@@ -57,10 +61,9 @@ export function PollAdmin({
         <div className="flex items-center gap-3">
           <StatusBadge status={status} />
           <p className="text-sm text-muted">
-            {status === "draft" &&
-              "Only you can see this poll. Publish it to start collecting votes."}
-            {status === "open" && "Collecting votes. Results update live."}
-            {status === "closed" && "Voting is closed. Results are final."}
+            {status === "draft" && t.statusDraft}
+            {status === "open" && t.statusOpen}
+            {status === "closed" && t.statusClosed}
           </p>
         </div>
         {status === "draft" && (
@@ -70,7 +73,7 @@ export function PollAdmin({
             onClick={() => run(publishPoll)}
             className="btn-primary shrink-0"
           >
-            {pending ? "Publishing…" : "Publish poll"}
+            {pending ? t.publishing : t.publish}
           </button>
         )}
         {status === "open" && (
@@ -80,7 +83,7 @@ export function PollAdmin({
             onClick={() => run(closePoll)}
             className="btn-secondary shrink-0"
           >
-            {pending ? "Closing…" : "Close poll"}
+            {pending ? t.closing : t.close}
           </button>
         )}
       </div>
@@ -97,29 +100,29 @@ export function PollAdmin({
         <>
           <dl className="grid grid-cols-2 divide-x divide-border rounded-control border border-border">
             <div className="flex flex-col gap-1 p-5">
-              <dt className="eyebrow">Total votes</dt>
+              <dt className="eyebrow">{t.totalVotes}</dt>
               <dd className="text-4xl font-semibold tabular-nums">
                 {data.total}
               </dd>
             </div>
             <div className="flex min-w-0 flex-col gap-1 p-5">
-              <dt className="eyebrow">Leading</dt>
+              <dt className="eyebrow">{t.leading}</dt>
               <dd className="truncate text-lg font-medium">
                 {leader?.label ?? (
-                  <span className="text-muted">No votes yet</span>
+                  <span className="text-muted">{t.noVotes}</span>
                 )}
               </dd>
             </div>
           </dl>
           <section aria-labelledby="dist" className="flex flex-col gap-4">
             <h2 id="dist" className="text-lg font-semibold">
-              Distribution
+              {t.distribution}
             </h2>
             <Distribution options={options} data={data} />
           </section>
           <section aria-labelledby="time" className="flex flex-col gap-4">
             <h2 id="time" className="text-lg font-semibold">
-              Votes over time
+              {t.timeline}
             </h2>
             <Timeline hourly={data.hourly} />
           </section>
@@ -127,7 +130,7 @@ export function PollAdmin({
       ) : (
         <section aria-labelledby="opts" className="flex flex-col gap-4">
           <h2 id="opts" className="text-lg font-semibold">
-            Options
+            {t.options}
           </h2>
           <ol className="flex flex-col divide-y divide-border rounded-control border border-border">
             {options.map((o, i) => (
@@ -146,8 +149,10 @@ export function PollAdmin({
 }
 
 function ShareLink({ pollId }: { pollId: string }) {
+  const locale = useLocale();
+  const t = messages(locale);
   const [copied, setCopied] = useState(false);
-  const path = `/p/${pollId}`;
+  const path = localizedPath(locale, `/p/${pollId}`);
 
   const copy = async () => {
     await navigator.clipboard.writeText(`${window.location.origin}${path}`);
@@ -157,7 +162,7 @@ function ShareLink({ pollId }: { pollId: string }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="eyebrow">Share link</span>
+      <span className="eyebrow">{t.shareLink}</span>
       <div className="flex items-center gap-2 rounded-control border border-border py-1.5 pr-1.5 pl-4">
         <a
           href={path}
@@ -170,11 +175,9 @@ function ShareLink({ pollId }: { pollId: string }) {
           onClick={copy}
           className="btn-secondary shrink-0 py-1 text-sm"
         >
-          {copied ? "Copied" : "Copy link"}
+          {copied ? t.copied : t.copyLink}
         </button>
-        <output className="sr-only">
-          {copied ? "Link copied to clipboard" : ""}
-        </output>
+        <output className="sr-only">{copied ? t.linkCopied : ""}</output>
       </div>
     </div>
   );

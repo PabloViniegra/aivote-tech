@@ -20,6 +20,8 @@ export const getSessionUser = cache(async () => {
     return {
       uid: decoded.uid,
       email: decoded.email ?? null,
+      name: decoded.name ?? null,
+      provider: decoded.firebase.sign_in_provider,
       emailVerified: decoded.email_verified === true,
     };
   } catch {

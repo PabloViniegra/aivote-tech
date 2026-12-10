@@ -2,18 +2,22 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PollAdmin } from "@/components/poll-admin";
+import { localizedPath, loginPath, messages } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { readPoll } from "@/lib/polls";
 import { getSessionUser } from "@/lib/session";
 
-export default function ManagePollPage({
+export default async function ManagePollPage({
   params,
-}: PageProps<"/dashboard/[pollId]">) {
+}: PageProps<"/[locale]/dashboard/[pollId]">) {
+  const t = messages(await getLocale());
+
   return (
     <div className="mx-auto w-full max-w-page">
       <Suspense
         fallback={
           <div aria-busy className="flex flex-col gap-4">
-            <span className="sr-only">Loading poll…</span>
+            <span className="sr-only">{t.loadingPoll}</span>
             <div className="h-9 w-3/4 rounded-control bg-track motion-safe:animate-pulse" />
             <div className="h-24 rounded-control bg-track motion-safe:animate-pulse" />
           </div>
@@ -27,11 +31,13 @@ export default function ManagePollPage({
 
 async function ManagePoll({
   params,
-}: Pick<PageProps<"/dashboard/[pollId]">, "params">) {
+}: Pick<PageProps<"/[locale]/dashboard/[pollId]">, "params">) {
+  const locale = await getLocale();
+  const t = messages(locale);
   const { pollId } = await params;
   const user = await getSessionUser();
 
-  if (!user) redirect(`/login?next=/dashboard/${pollId}`);
+  if (!user) redirect(loginPath(locale, `/dashboard/${pollId}`));
   const poll = await readPoll(pollId);
 
   if (!poll || poll.ownerId !== user.uid) notFound();
@@ -40,10 +46,10 @@ async function ManagePoll({
     <section className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
         <Link
-          href="/dashboard"
+          href={localizedPath(locale, "/dashboard")}
           className="self-start text-sm text-muted hover:text-foreground"
         >
-          ← My polls
+          ← {t.myPolls}
         </Link>
         <h1 className="text-3xl font-semibold tracking-tight text-balance">
           {poll.question}

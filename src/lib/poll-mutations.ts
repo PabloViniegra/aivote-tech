@@ -1,6 +1,7 @@
 import "server-only";
 import { FieldValue } from "firebase-admin/firestore";
 import { db } from "@/lib/firebase/admin";
+import { type Locale, messages } from "@/lib/i18n";
 import { voteSelectionError } from "@/lib/poll-input";
 import { readPoll, responseId } from "@/lib/polls";
 
@@ -26,18 +27,27 @@ export function transitionPoll(
   pollId: string,
   ownerId: string,
   to: "open" | "closed",
+  locale: Locale,
 ) {
+  const t = messages(locale);
   const from = to === "open" ? "draft" : "open";
 
   return db.runTransaction(async (transaction) => {
     const poll = await readPoll(pollId, transaction);
 
     if (!poll || poll.ownerId !== ownerId) {
-      return { ok: false, message: "Poll not found." };
+      return { ok: false, message: t.pollNotFound };
     }
 
     if (poll.status !== from) {
-      return { ok: false, message: `Poll is already ${poll.status}.` };
+      return {
+        ok: false,
+        message: {
+          draft: t.alreadyDraft,
+          open: t.alreadyOpen,
+          closed: t.alreadyClosed,
+        }[poll.status],
+      };
     }
 
     transaction.update(db.collection("polls").doc(pollId), {
@@ -57,7 +67,7 @@ export function transitionPoll(
       transaction.update(aggRef, { status: to });
     }
 
-    return { ok: true, message: to === "open" ? "Published." : "Closed." };
+    return { ok: true, message: to === "open" ? t.published : t.closedSuccess };
   });
 }
 
@@ -65,13 +75,15 @@ export async function recordVote(
   pollId: string,
   uid: string,
   optionId: string,
+  locale: Locale,
 ) {
+  const t = messages(locale);
   const hour = new Date().toISOString().slice(0, 13).replace(/\D/g, "");
 
   try {
     return await db.runTransaction(async (transaction) => {
       const poll = await readPoll(pollId, transaction);
-      const selectionError = voteSelectionError(poll, optionId);
+      const selectionError = voteSelectionError(poll, optionId, locale);
 
       if (selectionError) return { ok: false, message: selectionError };
 
@@ -91,7 +103,7 @@ export async function recordVote(
         [`hourly.${hour}`]: FieldValue.increment(1),
       });
 
-      return { ok: true, message: "Thanks, your vote was counted." };
+      return { ok: true, message: t.voteCounted };
     });
   } catch (err) {
     if (err instanceof Error && "code" in err && err.code === ALREADY_EXISTS) {

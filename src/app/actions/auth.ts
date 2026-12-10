@@ -3,6 +3,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminAuth } from "@/lib/firebase/admin";
+import { localizedPath, messages, parseLocale } from "@/lib/i18n";
+import { readPreferredLocale } from "@/lib/profile";
 import { safeNext } from "@/lib/redirect";
 import { SESSION_COOKIE } from "@/lib/session";
 
@@ -17,15 +19,18 @@ export type SessionFailure = {
 
 export async function createSession(
   idToken: string,
-  next?: string,
+  next: string | undefined,
+  locale: string,
 ): Promise<SessionFailure> {
+  const currentLocale = parseLocale(locale);
+  const t = messages(currentLocale);
   const decoded = await adminAuth.verifyIdToken(idToken);
 
   if (Date.now() / 1000 - decoded.auth_time > MAX_TOKEN_AGE_S) {
     return {
       ok: false,
       reason: "expired",
-      message: "Sign-in expired, try again.",
+      message: t.signInExpired,
     };
   }
 
@@ -33,7 +38,7 @@ export async function createSession(
     return {
       ok: false,
       reason: "unverified",
-      message: "Verify your email before signing in.",
+      message: t.verifyBeforeSignIn,
     };
   }
 
@@ -48,10 +53,11 @@ export async function createSession(
     path: "/",
     maxAge: SESSION_MS / 1000,
   });
-  redirect(safeNext(next));
+  const preferred = await readPreferredLocale(decoded.uid).catch(() => null);
+  redirect(localizedPath(preferred ?? currentLocale, safeNext(next)));
 }
 
-export async function signOut() {
+export async function signOut(locale: string) {
   (await cookies()).delete(SESSION_COOKIE);
-  redirect("/");
+  redirect(localizedPath(parseLocale(locale), "/"));
 }

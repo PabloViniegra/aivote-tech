@@ -24,36 +24,42 @@ import {
 import { useForm, useWatch } from "react-hook-form";
 import { createSession } from "@/app/actions/auth";
 import { FormError } from "@/components/form-error";
+import { useLocale } from "@/components/locale-provider";
 import {
+  authSchemas,
   PASSWORD_RULES,
   type SignInValues,
   type SignUpValues,
-  signInSchema,
-  signUpSchema,
 } from "@/lib/auth-schemas";
 import { getClientAuth } from "@/lib/firebase/auth";
+import {
+  type Locale,
+  localizedPath,
+  type Messages,
+  messages,
+} from "@/lib/i18n";
 
-function messageFor(code: string, fallback: string) {
+function messageFor(code: string, fallback: string, t: Messages) {
   switch (code) {
     case "auth/popup-closed-by-user":
     case "auth/cancelled-popup-request":
       return null;
     case "auth/invalid-credential":
-      return "That email and password don't match.";
+      return t.invalidCredential;
     case "auth/invalid-email":
-      return "Enter a valid email address.";
+      return t.invalidEmail;
     case "auth/user-disabled":
-      return "This account has been disabled.";
+      return t.disabledAccount;
     case "auth/email-already-in-use":
-      return "An account with this email already exists. Sign in instead.";
+      return t.emailInUse;
     case "auth/weak-password":
-      return "Choose a stronger password.";
+      return t.weakPassword;
     case "auth/too-many-requests":
-      return "Too many attempts. Wait a minute and try again.";
+      return t.tooManyAttempts;
     case "auth/network-request-failed":
-      return "Can't reach the server. Check your connection and try again.";
+      return t.networkError;
     case "auth/popup-blocked":
-      return "Your browser blocked the Google window. Allow pop-ups and try again.";
+      return t.popupBlocked;
     default:
       return fallback;
   }
@@ -63,42 +69,57 @@ function withNext(path: string, next: string | undefined) {
   return next ? `${path}?next=${encodeURIComponent(next)}` : path;
 }
 
-function verifiedLoginPath(next: string | undefined) {
+function verifiedLoginPath(next: string | undefined, locale: Locale) {
   const params = new URLSearchParams({ verified: "1" });
 
   if (next) params.set("next", next);
 
-  return `/login?${params}`;
+  return localizedPath(locale, `/login?${params}`);
 }
 
-function verificationSettings(next: string | undefined) {
-  return { url: new URL(verifiedLoginPath(next), window.location.origin).href };
+function verificationSettings(next: string | undefined, locale: Locale) {
+  return {
+    url: new URL(verifiedLoginPath(next, locale), window.location.origin).href,
+  };
 }
 
 type Notice = { ok: boolean; text: string };
 
 type PendingVerification = { user: User; notice: Notice | null };
 
-async function startSession(user: User, next: string | undefined) {
+async function startSession(
+  user: User,
+  next: string | undefined,
+  locale: Locale,
+) {
   const idToken = await user.getIdToken(true);
 
   await signOut(getClientAuth());
 
-  return createSession(idToken, next);
+  return createSession(idToken, next, locale);
 }
 
-async function signInWithGoogle(next: string | undefined, fallback: string) {
-  try {
-    const { user } = await signInWithPopup(
-      getClientAuth(),
-      new GoogleAuthProvider(),
-    );
+async function signInWithGoogle(
+  next: string | undefined,
+  fallback: string,
+  locale: Locale,
+) {
+  const t = messages(locale);
 
-    return (await startSession(user, next)).message;
+  try {
+    const auth = getClientAuth();
+    auth.languageCode = locale;
+    const { user } = await signInWithPopup(auth, new GoogleAuthProvider());
+
+    return (await startSession(user, next, locale)).message;
   } catch (err) {
     unstable_rethrow(err);
 
-    return messageFor(err instanceof FirebaseError ? err.code : "", fallback);
+    return messageFor(
+      err instanceof FirebaseError ? err.code : "",
+      fallback,
+      t,
+    );
   }
 }
 
@@ -129,6 +150,8 @@ export function SignInForm({
   next?: string;
   verified: boolean;
 }) {
+  const locale = useLocale();
+  const t = messages(locale);
   const { verification, setUnverified } = useEmailVerification(next);
   const [googlePending, startGoogle] = useTransition();
 
@@ -138,12 +161,12 @@ export function SignInForm({
     setError,
     formState: { errors, isSubmitting },
   } = useForm<SignInValues>({
-    resolver: zodResolver(signInSchema),
+    resolver: zodResolver(authSchemas[locale].signIn),
     mode: "onTouched",
     defaultValues: { email: "", password: "" },
   });
 
-  const fallback = "Couldn't sign you in. Try again.";
+  const fallback = t.signInError;
   const busy = isSubmitting || googlePending;
 
   const fail = (message: string | null) =>
@@ -158,17 +181,22 @@ export function SignInForm({
       );
 
       if (!user.emailVerified) {
-        setUnverified({ user, notice: await sendVerification(user, next) });
+        setUnverified({
+          user,
+          notice: await sendVerification(user, next, locale),
+        });
 
         return;
       }
 
-      const res = await startSession(user, next);
+      const res = await startSession(user, next, locale);
 
       fail(res.message);
     } catch (err) {
       unstable_rethrow(err);
-      fail(messageFor(err instanceof FirebaseError ? err.code : "", fallback));
+      fail(
+        messageFor(err instanceof FirebaseError ? err.code : "", fallback, t),
+      );
     }
   });
 
@@ -178,16 +206,16 @@ export function SignInForm({
     <div className="flex flex-col gap-6">
       {verified && (
         <output className="rounded-control border border-border bg-surface px-4 py-3 text-sm">
-          Email verified. Sign in to continue.
+          {t.verifiedEmail}
         </output>
       )}
 
       <GoogleButton
-        label="Continue with Google"
+        label={t.continueGoogle}
         disabled={busy}
         onClick={() =>
           startGoogle(async () => {
-            fail(await signInWithGoogle(next, fallback));
+            fail(await signInWithGoogle(next, fallback, locale));
           })
         }
       />
@@ -197,7 +225,7 @@ export function SignInForm({
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <fieldset disabled={busy} className="flex flex-col gap-4">
           <Field
-            label="Email"
+            label={t.email}
             type="email"
             autoComplete="email"
             inputMode="email"
@@ -206,7 +234,7 @@ export function SignInForm({
             {...register("email")}
           />
           <Field
-            label="Password"
+            label={t.password}
             type="password"
             autoComplete="current-password"
             error={errors.password?.message}
@@ -215,20 +243,22 @@ export function SignInForm({
         </fieldset>
         {errors.root?.message && <FormError message={errors.root.message} />}
         <button type="submit" disabled={busy} className="btn-primary mt-2">
-          {isSubmitting ? "Signing in…" : "Sign in"}
+          {isSubmitting ? t.signingIn : t.signIn}
         </button>
       </form>
 
       <SwitchLink
-        prompt="New to AIVote?"
-        label="Create an account"
-        href={withNext("/register", next)}
+        prompt={t.newToAivote}
+        label={t.createAnAccount}
+        href={withNext(localizedPath(locale, "/register"), next)}
       />
     </div>
   );
 }
 
 export function SignUpForm({ next }: { next?: string }) {
+  const locale = useLocale();
+  const t = messages(locale);
   const { verification, setUnverified } = useEmailVerification(next);
   const [googlePending, startGoogle] = useTransition();
 
@@ -239,14 +269,14 @@ export function SignUpForm({ next }: { next?: string }) {
     control,
     formState: { errors, isSubmitting },
   } = useForm<SignUpValues>({
-    resolver: zodResolver(signUpSchema),
+    resolver: zodResolver(authSchemas[locale].signUp),
     mode: "onTouched",
     defaultValues: { name: "", email: "", password: "", confirm: "" },
   });
 
   const password = useWatch({ control, name: "password" });
   const rulesId = useId();
-  const fallback = "Couldn't create your account. Try again.";
+  const fallback = t.signUpError;
   const busy = isSubmitting || googlePending;
 
   const fail = (message: string | null) =>
@@ -261,12 +291,15 @@ export function SignUpForm({ next }: { next?: string }) {
       );
 
       await updateProfile(user, { displayName: name });
-      setUnverified({ user, notice: await sendVerification(user, next) });
+      setUnverified({
+        user,
+        notice: await sendVerification(user, next, locale),
+      });
     } catch (err) {
       unstable_rethrow(err);
 
       const code = err instanceof FirebaseError ? err.code : "";
-      const message = messageFor(code, fallback);
+      const message = messageFor(code, fallback, t);
 
       if (code === "auth/email-already-in-use" && message) {
         setError("email", { message });
@@ -283,11 +316,11 @@ export function SignUpForm({ next }: { next?: string }) {
   return (
     <div className="flex flex-col gap-6">
       <GoogleButton
-        label="Sign up with Google"
+        label={t.signUpGoogle}
         disabled={busy}
         onClick={() =>
           startGoogle(async () => {
-            fail(await signInWithGoogle(next, fallback));
+            fail(await signInWithGoogle(next, fallback, locale));
           })
         }
       />
@@ -297,13 +330,13 @@ export function SignUpForm({ next }: { next?: string }) {
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <fieldset disabled={busy} className="flex flex-col gap-4">
           <Field
-            label="Name"
+            label={t.name}
             autoComplete="name"
             error={errors.name?.message}
             {...register("name")}
           />
           <Field
-            label="Email"
+            label={t.email}
             type="email"
             autoComplete="email"
             inputMode="email"
@@ -312,7 +345,7 @@ export function SignUpForm({ next }: { next?: string }) {
             {...register("email")}
           />
           <Field
-            label="Password"
+            label={t.password}
             type="password"
             autoComplete="new-password"
             error={errors.password?.message}
@@ -331,8 +364,8 @@ export function SignUpForm({ next }: { next?: string }) {
                         aria-hidden
                         className={`size-1.5 rounded-pill ${met ? "bg-signal" : "bg-border"}`}
                       />
-                      {rule.label}
-                      <span className="sr-only">{met ? "(met)" : ""}</span>
+                      {t[rule.label]}
+                      <span className="sr-only">{met ? t.ruleMet : ""}</span>
                     </li>
                   );
                 })}
@@ -341,7 +374,7 @@ export function SignUpForm({ next }: { next?: string }) {
             {...register("password")}
           />
           <Field
-            label="Confirm password"
+            label={t.confirmPassword}
             type="password"
             autoComplete="new-password"
             error={errors.confirm?.message}
@@ -350,18 +383,15 @@ export function SignUpForm({ next }: { next?: string }) {
         </fieldset>
         {errors.root?.message && <FormError message={errors.root.message} />}
         <button type="submit" disabled={busy} className="btn-primary mt-2">
-          {isSubmitting ? "Creating account…" : "Create account"}
+          {isSubmitting ? t.creatingAccount : t.createAccount}
         </button>
-        <p className="text-xs text-muted">
-          We'll email you a link to confirm your address before you can vote or
-          run polls.
-        </p>
+        <p className="text-xs text-muted">{t.verifyRequirement}</p>
       </form>
 
       <SwitchLink
-        prompt="Already have an account?"
-        label="Sign in"
-        href={withNext("/login", next)}
+        prompt={t.alreadyAccount}
+        label={t.signIn}
+        href={withNext(localizedPath(locale, "/login"), next)}
       />
     </div>
   );
@@ -370,9 +400,13 @@ export function SignUpForm({ next }: { next?: string }) {
 async function sendVerification(
   user: User,
   next: string | undefined,
+  locale: Locale,
 ): Promise<Notice | null> {
+  const t = messages(locale);
+
   try {
-    await sendEmailVerification(user, verificationSettings(next));
+    getClientAuth().languageCode = locale;
+    await sendEmailVerification(user, verificationSettings(next, locale));
 
     return null;
   } catch (err) {
@@ -381,7 +415,8 @@ async function sendVerification(
       text:
         messageFor(
           err instanceof FirebaseError ? err.code : "",
-          "Couldn't send the email. Try again.",
+          t.sendEmailFailed,
+          t,
         ) ?? "",
     };
   }
@@ -398,6 +433,8 @@ function VerifyEmail({
   next: string | undefined;
   onBack: () => void;
 }) {
+  const locale = useLocale();
+  const t = messages(locale);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [notice, setNotice] = useState(initialNotice);
@@ -405,9 +442,9 @@ function VerifyEmail({
   const resend = () =>
     startTransition(async () => {
       setNotice(
-        (await sendVerification(user, next)) ?? {
+        (await sendVerification(user, next, locale)) ?? {
           ok: true,
-          text: `We sent a new link to ${user.email}.`,
+          text: `${t.newEmailLink} ${user.email}.`,
         },
       );
     });
@@ -420,17 +457,17 @@ function VerifyEmail({
         if (!user.emailVerified) {
           setNotice({
             ok: false,
-            text: "We haven't seen the confirmation yet. Open the link in the email, then try again.",
+            text: t.notConfirmed,
           });
 
           return;
         }
 
-        const res = await startSession(user, next);
+        const res = await startSession(user, next, locale);
 
         if (res.reason === "expired") {
           onBack();
-          router.push(verifiedLoginPath(next));
+          router.push(verifiedLoginPath(next, locale));
 
           return;
         }
@@ -443,7 +480,8 @@ function VerifyEmail({
           text:
             messageFor(
               err instanceof FirebaseError ? err.code : "",
-              "Couldn't continue. Try again.",
+              t.continueFailed,
+              t,
             ) ?? "",
         });
       }
@@ -455,14 +493,14 @@ function VerifyEmail({
       className="animate-rise flex flex-col gap-6"
     >
       <div className="flex flex-col gap-3 rounded-control border border-border bg-surface p-5">
-        <span className="eyebrow">Step 2 of 2</span>
+        <span className="eyebrow">{t.stepTwo}</span>
         <h2 id="verify-title" className="text-lg font-semibold">
-          Check your inbox
+          {t.checkInbox}
         </h2>
         <p className="text-sm text-muted">
-          We sent a confirmation link to{" "}
+          {t.sentEmailLink}{" "}
           <span className="font-medium text-foreground">{user.email}</span>.
-          Open it, then come back here to continue.
+          {t.openToContinue}
         </p>
       </div>
 
@@ -482,7 +520,7 @@ function VerifyEmail({
           onClick={confirm}
           className="btn-primary"
         >
-          {pending ? "Checking…" : "I've confirmed my email"}
+          {pending ? t.checking : t.confirmed}
         </button>
         <button
           type="button"
@@ -490,18 +528,18 @@ function VerifyEmail({
           onClick={resend}
           className="btn-secondary"
         >
-          Resend email
+          {t.resendEmail}
         </button>
       </div>
 
       <p className="border-t border-border pt-6 text-sm text-muted">
-        Wrong address?{" "}
+        {t.wrongAddress}{" "}
         <button
           type="button"
           onClick={onBack}
           className="text-foreground underline underline-offset-4"
         >
-          Use a different account
+          {t.differentAccount}
         </button>
       </p>
     </section>
@@ -523,6 +561,8 @@ function Field({
   type,
   ...input
 }: FieldProps) {
+  const locale = useLocale();
+  const t = messages(locale);
   const id = useId();
   const errorId = `${id}-error`;
   const [revealed, setRevealed] = useState(false);
@@ -550,10 +590,10 @@ function Field({
             type="button"
             onClick={() => setRevealed((r) => !r)}
             aria-pressed={revealed}
-            aria-label={revealed ? "Hide password" : "Show password"}
+            aria-label={revealed ? t.hidePassword : t.showPassword}
             className="absolute inset-y-1 right-1 rounded-control px-2 text-xs text-muted hover:text-foreground"
           >
-            {revealed ? "Hide" : "Show"}
+            {revealed ? t.hide : t.show}
           </button>
         )}
       </div>
@@ -568,10 +608,13 @@ function Field({
 }
 
 function Divider() {
+  const locale = useLocale();
+  const t = messages(locale);
+
   return (
     <div className="flex items-center gap-3 text-xs text-muted">
       <span className="h-px flex-1 bg-border" />
-      or with email
+      {t.orEmail}
       <span className="h-px flex-1 bg-border" />
     </div>
   );

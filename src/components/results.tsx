@@ -1,3 +1,7 @@
+"use client";
+
+import { useLocale } from "@/components/locale-provider";
+import { messages } from "@/lib/i18n";
 import type { Aggregate, PollOption, PollStatus } from "@/lib/types";
 
 const MAX_HOURS = 48;
@@ -16,13 +20,6 @@ function msToKey(ms: number) {
   return new Date(ms).toISOString().slice(0, 13).replace(/\D/g, "");
 }
 
-const hourFormat = new Intl.DateTimeFormat(undefined, {
-  month: "short",
-  day: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
 export function Distribution({
   options,
   data,
@@ -32,6 +29,8 @@ export function Distribution({
   data: Aggregate;
   highlightId?: string | null;
 }) {
+  const locale = useLocale();
+  const t = messages(locale);
   const top = Math.max(...options.map((o) => data.counts[o.id] ?? 0));
 
   return (
@@ -49,7 +48,7 @@ export function Distribution({
                 {o.label}
                 {mine && (
                   <span className="ml-2 rounded-pill border border-signal px-2 py-0.5 align-middle text-xs text-signal">
-                    Your vote
+                    {t.yourVote}
                   </span>
                 )}
               </span>
@@ -71,6 +70,9 @@ export function Distribution({
 }
 
 export function StatusBadge({ status }: { status: PollStatus }) {
+  const locale = useLocale();
+  const t = messages(locale);
+
   if (status === "open") {
     return (
       <span className="flex items-center gap-2 rounded-pill border border-border px-3 py-1 text-sm">
@@ -78,7 +80,7 @@ export function StatusBadge({ status }: { status: PollStatus }) {
           aria-hidden
           className="size-2 rounded-pill bg-signal motion-safe:animate-pulse"
         />
-        Live
+        {t.live}
       </span>
     );
   }
@@ -87,16 +89,26 @@ export function StatusBadge({ status }: { status: PollStatus }) {
     <span
       className={`rounded-pill border px-3 py-1 text-sm ${status === "draft" ? "border-dashed border-border text-muted" : "border-border text-muted"}`}
     >
-      {status === "draft" ? "Draft" : "Closed"}
+      {status === "draft" ? t.draft : t.closed}
     </span>
   );
 }
 
 export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
+  const locale = useLocale();
+  const t = messages(locale);
+
+  const hourFormat = new Intl.DateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
   const keys = Object.keys(hourly).sort();
 
   if (!keys.length) {
-    return <p className="text-sm text-muted">No votes yet.</p>;
+    return <p className="text-sm text-muted">{t.noVotes}.</p>;
   }
 
   const end = Math.max(
@@ -117,8 +129,8 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
   return (
     <figure>
       <figcaption className="mb-3 font-mono text-xs text-muted">
-        Votes per hour (peak {max})
-        {start > keyToMs(keys[0]) ? `, last ${MAX_HOURS} h` : ""}
+        {t.votesPerHour} ({t.peak} {max})
+        {start > keyToMs(keys[0]) ? `, ${t.last} ${MAX_HOURS} h` : ""}
       </figcaption>
       <div
         className="flex h-40 items-end gap-0.5 border-b border-border"
@@ -127,7 +139,7 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
         {buckets.map((b) => (
           <div
             key={b.key}
-            title={`${b.label}: ${b.count} vote${b.count === 1 ? "" : "s"}`}
+            title={`${b.label}: ${b.count} ${b.count === 1 ? t.vote : t.votes}`}
             className="group flex h-full flex-1 items-end"
           >
             <div
@@ -143,13 +155,13 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
       </div>
       <details className="mt-2 text-sm">
         <summary className="cursor-pointer text-muted hover:text-foreground">
-          Show as table
+          {t.showTable}
         </summary>
         <table className="mt-2 w-full text-left">
           <thead>
             <tr>
-              <th className="font-medium">Hour</th>
-              <th className="font-medium">Votes</th>
+              <th className="font-medium">{t.hour}</th>
+              <th className="font-medium">{t.votesHeading}</th>
             </tr>
           </thead>
           <tbody>
