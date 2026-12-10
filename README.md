@@ -66,6 +66,7 @@ Defined in [package.json](package.json):
 | `pnpm start` | Serve the production build |
 | `pnpm lint` | Run Biome lint and format checks (`biome check`) |
 | `pnpm format` | Format files in place with Biome (`biome format --write`) |
+| `pnpm seed` | Create the featured AI-usage polls in Firestore (idempotent; `FEATURED_OWNER_UID` sets the owner) |
 
 ## Project Structure
 

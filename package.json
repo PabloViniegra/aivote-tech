@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "biome check && oxlint",
-    "format": "biome format --write"
+    "format": "biome format --write",
+    "seed": "node --env-file-if-exists=.env.local scripts/seed-featured.mts"
   },
   "dependencies": {
     "firebase": "^13.4.0",
