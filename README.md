@@ -15,6 +15,10 @@
 
 [Features](#features) · [Architecture](#architecture) · [Getting Started](#getting-started) · [Deployment](#deployment) · [Contributing](#contributing)
 
+<br />
+
+<img src="demo/aivote-demo.gif" alt="AIVote live polling product demo showing bilingual landing page, verified voting, and stage presentation mode" width="900" />
+
 </div>
 
 ---

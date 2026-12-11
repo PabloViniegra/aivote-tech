@@ -57,5 +57,8 @@ firebase-debug.*.log
 firestore-debug.log
 ui-debug.log
 AGENTS.md
+CLAUDE.md
 GEMINI.md
 graphify-out/
+demo/.hyperframes/
+demo/*.mp4
