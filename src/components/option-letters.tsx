@@ -1,4 +1,4 @@
-export const LETTERS = "ABCDEFGHIJ";
+export { LETTERS } from "@/lib/vote-shortcuts";
 
 export function OptionsSkeleton({
   count,

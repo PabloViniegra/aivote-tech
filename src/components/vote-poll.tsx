@@ -21,6 +21,7 @@ import {
 import { localizedPath, loginPath, messages } from "@/lib/i18n";
 import type { Aggregate, PollOption } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
+import { resolveVoteShortcutIndex } from "@/lib/vote-shortcuts";
 
 export type Viewer =
   | { kind: "guest"; unverified: boolean }
@@ -53,6 +54,27 @@ export function VotePoll({
   );
 
   const resultsRef = useRef<HTMLElement>(null);
+  const fieldsetRef = useRef<HTMLFieldSetElement>(null);
+
+  const data = agg.kind === "ready" ? agg.data : null;
+  const status = data?.status ?? initialStatus;
+
+  const votedId =
+    state?.ok === true
+      ? selected
+      : viewer.kind === "member"
+        ? viewer.votedOptionId
+        : null;
+
+  const voted = votedId !== null;
+  const guest = viewer.kind === "guest";
+
+  const canPick =
+    agg.kind !== "error" &&
+    agg.kind !== "missing" &&
+    status === "open" &&
+    !voted &&
+    !(guest && viewer.unverified);
 
   // On phones the results sit below the fold, so the confirmed vote would otherwise land off-screen.
   useEffect(() => {
@@ -66,6 +88,42 @@ export function VotePoll({
       results.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
     }
   }, [state]);
+
+  useEffect(() => {
+    if (!canPick || pending) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const index = resolveVoteShortcutIndex(
+        {
+          key: e.key,
+          defaultPrevented: e.defaultPrevented,
+          repeat: e.repeat,
+          isComposing: e.isComposing,
+          metaKey: e.metaKey,
+          ctrlKey: e.ctrlKey,
+          altKey: e.altKey,
+          target: e.target instanceof HTMLElement ? e.target : null,
+        },
+        options.length,
+      );
+
+      if (index === null) return;
+
+      const option = options[index];
+
+      if (!option) return;
+
+      e.preventDefault();
+      setSelected(option.id);
+      fieldsetRef.current
+        ?.querySelectorAll<HTMLInputElement>('input[name="optionId"]')
+        [index]?.focus();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [canPick, pending, options]);
 
   if (agg.kind === "error") {
     return (
@@ -87,22 +145,8 @@ export function VotePoll({
     );
   }
 
-  const data = agg.kind === "ready" ? agg.data : null;
-  const status = data?.status ?? initialStatus;
-
-  const votedId =
-    state?.ok === true
-      ? selected
-      : viewer.kind === "member"
-        ? viewer.votedOptionId
-        : null;
-
-  const voted = votedId !== null;
-  const guest = viewer.kind === "guest";
   const choice = options.find((o) => o.id === votedId);
   const next = `/p/${pollId}`;
-
-  const canPick = status === "open" && !voted && !(guest && viewer.unverified);
 
   const nextWithChoice = selected
     ? `${next}?choice=${encodeURIComponent(selected)}`
@@ -129,21 +173,9 @@ export function VotePoll({
           className="flex flex-col gap-5"
         >
           <fieldset
+            ref={fieldsetRef}
             className="flex flex-col gap-2"
             disabled={pending}
-            onKeyDown={(e) => {
-              if (e.metaKey || e.ctrlKey || e.altKey) return;
-
-              const index = LETTERS.indexOf(e.key.toUpperCase());
-              const option = options[index];
-
-              if (e.key.length !== 1 || !option) return;
-
-              setSelected(option.id);
-              e.currentTarget
-                .querySelectorAll<HTMLInputElement>('input[name="optionId"]')
-                [index]?.focus();
-            }}
           >
             <legend className="sr-only">{t.answers}</legend>
             {options.map((o, i) => (
