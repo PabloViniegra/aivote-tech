@@ -7,7 +7,10 @@ import { messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: `${messages(await getLocale()).signIn} · AIVote` };
+  return {
+    title: messages(await getLocale()).signIn,
+    robots: { index: false, follow: true },
+  };
 }
 
 export default async function LoginPage({

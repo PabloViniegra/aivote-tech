@@ -9,18 +9,20 @@ import { SessionNav } from "@/components/session-nav";
 import { LOCALES, localizedPath, messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { getSessionUser } from "@/lib/session";
+import { SITE_URL, sharedOpenGraph } from "@/lib/site";
 import "../globals.css";
 
 const monaSans = Mona_Sans({
   variable: "--font-mona-sans",
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   axes: ["wdth"],
 });
 
 const martianMono = Martian_Mono({
   variable: "--font-martian-mono",
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   axes: ["wdth"],
+  preload: false,
 });
 
 export function generateStaticParams() {
@@ -30,7 +32,16 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
 
-  return { title: "AIVote", description: messages(locale).siteDescription };
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: "AIVote", template: "%s · AIVote" },
+    description: messages(locale).siteDescription,
+    openGraph: {
+      ...sharedOpenGraph(locale),
+      type: "website",
+    },
+    twitter: { card: "summary" },
+  };
 }
 
 export default async function RootLayout({
@@ -57,7 +68,7 @@ export default async function RootLayout({
               <Link href={localizedPath(locale, "/")} aria-label={t.home}>
                 <Logo />
               </Link>
-              <Suspense fallback={<div className="h-9" />}>
+              <Suspense fallback={<div className="h-9 pointer-coarse:h-11" />}>
                 <SessionNav locale={locale} />
               </Suspense>
             </div>

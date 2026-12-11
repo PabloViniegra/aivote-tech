@@ -9,12 +9,10 @@ import { useAggregate } from "@/lib/use-aggregate";
 export function FeaturedPollRow({
   pollId,
   question,
-  optionCount,
   voted = false,
 }: {
   pollId: string;
   question: string;
-  optionCount: number;
   voted?: boolean;
 }) {
   const locale = useLocale();
@@ -36,21 +34,22 @@ export function FeaturedPollRow({
             {t.voted}
           </span>
         )}
-        {data ? (
-          <>
-            <StatusBadge status={data.status} total={data.total} />
-            <span className="font-mono text-xs tabular-nums">
-              {data.total} {data.total === 1 ? t.vote : t.votes}
-            </span>
-          </>
-        ) : (
-          <span className="font-mono text-xs">
-            {optionCount} {t.optionsLower}
-          </span>
-        )}
+        {data && data.status !== "open" && <StatusBadge status={data.status} />}
+        <span className="min-w-[8ch] font-mono text-xs tabular-nums sm:text-right">
+          {data ? (
+            `${data.total} ${data.total === 1 ? t.vote : t.votes}`
+          ) : agg.kind === "loading" ? (
+            <span
+              aria-hidden
+              className="inline-block h-3 w-12 rounded-bar bg-track align-middle"
+            />
+          ) : (
+            <span aria-hidden>—</span>
+          )}
+        </span>
         <span
           aria-hidden
-          className="ml-auto transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none sm:ml-0"
+          className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
         >
           →
         </span>

@@ -6,7 +6,13 @@ import { publishPoll } from "@/app/actions/polls";
 import { useLocale } from "@/components/locale-provider";
 import { messages } from "@/lib/i18n";
 
-export function PublishButton({ pollId }: { pollId: string }) {
+export function PublishButton({
+  pollId,
+  describedBy,
+}: {
+  pollId: string;
+  describedBy?: string;
+}) {
   const locale = useLocale();
   const t = messages(locale);
   const router = useRouter();
@@ -23,6 +29,7 @@ export function PublishButton({ pollId }: { pollId: string }) {
       <button
         type="button"
         disabled={pending}
+        aria-describedby={describedBy}
         onClick={() =>
           startTransition(async () => {
             const result = await publishPoll(pollId, locale);

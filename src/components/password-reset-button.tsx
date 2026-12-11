@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useLocale } from "@/components/locale-provider";
-import { type Notice, sendPasswordReset } from "@/lib/firebase/auth-helpers";
+import type { Notice } from "@/lib/firebase/auth-helpers";
 import { messages } from "@/lib/i18n";
 
 export function PasswordResetButton({ email }: { email: string }) {
@@ -14,6 +14,8 @@ export function PasswordResetButton({ email }: { email: string }) {
   const sendLink = () =>
     startTransition(async () => {
       setNotice(null);
+      // Loaded on click to keep the Firebase Auth SDK out of the profile page bundle.
+      const { sendPasswordReset } = await import("@/lib/firebase/auth-helpers");
       setNotice(await sendPasswordReset(email, locale, t.passwordLinkSent));
     });
 

@@ -39,6 +39,7 @@ export default {
   created: "creada el",
   createFirst: "Crea tu primera encuesta",
   createPoll: "Crear una encuesta",
+  createPollHint: "Primero inicias sesión con Google o con tu correo.",
   createYourAccount: "Crea tu cuenta",
   creating: "Creando…",
   creatingAccount: "Creando cuenta…",
@@ -62,10 +63,12 @@ export default {
   enterEmail: "Introduce tu correo electrónico.",
   enterEmailForReset: "Escribe tu correo arriba y vuelve a intentarlo.",
   enterPassword: "Introduce tu contraseña.",
+  errorDescription: "No hemos podido cargar esta página. Inténtalo de nuevo.",
+  errorTitle: "Algo ha fallado",
   exampleQuestion: "¿Con qué frecuencia usas un asistente de IA al programar?",
   exitPresent: "Salir de la presentación",
   featuredIntro:
-    "Inicia sesión para responder. Los resultados son públicos y se actualizan en directo.",
+    "Inicia sesión para responder: un voto por cuenta verificada. Los resultados son públicos y se actualizan en directo.",
   featuredIntroSignedIn:
     "Los resultados son públicos y se actualizan en directo. Puedes votar una vez por encuesta abierta.",
   featuredPoll: "Encuesta destacada",
@@ -78,6 +81,16 @@ export default {
   homeIntro:
     "Crea una encuesta, comparte el enlace y sigue cada voto en directo. Pensado para charlas, encuentros y sesiones sobre el uso de IA en el desarrollo.",
   hour: "Hora",
+  howDraftBody:
+    "Escribe la pregunta y sus opciones. Queda como borrador privado hasta que la publiques.",
+  howDraftTitle: "Prepárala",
+  howPresentBody:
+    "El modo presentación lleva la pregunta al proyector con un código QR, y el público vota desde el móvil.",
+  howPresentTitle: "Llévala a la pantalla",
+  howTitle: "Del borrador a la pantalla grande",
+  howWatchBody:
+    "Los recuentos y porcentajes se actualizan con cada voto, con un desglose por horas de cuándo respondió el público. Un voto por cuenta verificada mantiene el recuento limpio.",
+  howWatchTitle: "Mira cómo llegan",
   invalidCredential: "El correo y la contraseña no coinciden.",
   invalidEmail: "Introduce una dirección de correo válida.",
   invalidLanguage: "Elige un idioma disponible.",
@@ -128,6 +141,7 @@ export default {
   openOrResend: "Ábrelo y vuelve aquí, o envía un enlace nuevo abajo.",
   opensAutomatically:
     "Esta página abrirá la encuesta en cuanto se publique. No hace falta recargar.",
+  openPoll: "Abrir la encuesta",
   openToContinue: "Ábrelo y vuelve aquí para continuar.",
   option: "Opción",
   optionCountError: "Añade entre 2 y 10 opciones.",
@@ -149,6 +163,7 @@ export default {
   pendingEmailLink:
     "Tu correo aún no está confirmado. Usa el enlace que enviamos a",
   pickOption: "Elige una opción.",
+  pickToVote: "Elige una respuesta para votar en la página de la encuesta.",
   poll: "Encuesta",
   pollNotFound: "No se ha encontrado la encuesta.",
   popupBlocked:
@@ -171,6 +186,7 @@ export default {
   results: "Resultados",
   resultsError:
     "No se han podido cargar los resultados en directo. Recarga la página para volver a intentarlo.",
+  resultsWhenOpen: "Los resultados aparecerán aquí cuando se abra.",
   ruleMet: "(se cumple)",
   save: "Guardar idioma",
   saveAsDraft: "Guardar como borrador",
@@ -180,6 +196,7 @@ export default {
   saveFailed: "No se ha podido guardar el idioma. Inténtalo de nuevo.",
   saving: "Guardando…",
   scanToVote: "Escanea para votar",
+  scanToTry: "Escanea para responder la encuesta destacada",
   sendEmailFailed: "No se ha podido enviar el correo. Inténtalo de nuevo.",
   sending: "Enviando…",
   sentEmailLink: "Hemos enviado un enlace de confirmación a",
@@ -220,6 +237,7 @@ export default {
   tooManyAttempts:
     "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
   totalVotes: "Votos totales",
+  tryAgain: "Reintentar",
   tryFeatured: "Prueba la encuesta destacada",
   unique: "sin repetir",
   verified: "Verificado",
@@ -241,7 +259,7 @@ export default {
     "La votación ha terminado. Consulta los resultados definitivos a continuación.",
   votingOn: "Vas a votar en",
   waitingToOpen: "Esperando a que se abra la encuesta",
-  watchAnswer: "Descubre qué responde.",
+  watchAnswer: "Y mira cómo responde.",
   weakPassword: "Elige una contraseña más segura.",
   wrongAddress: "¿La dirección es incorrecta?",
   youPicked: "Has elegido",

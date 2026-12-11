@@ -2,16 +2,24 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { closePoll, publishPoll } from "@/app/actions/polls";
 import { useLocale } from "@/components/locale-provider";
 import { OptionIcon } from "@/components/option-icon";
+import { LETTERS } from "@/components/option-letters";
 import { QrCode } from "@/components/qr-code";
-import { Distribution, StatusBadge } from "@/components/results";
-import { LETTERS } from "@/components/vote-poll";
+import {
+  Distribution,
+  StatusBadge,
+  TotalAnnouncer,
+} from "@/components/results";
 import { localizedPath, messages } from "@/lib/i18n";
-import type { ActionState, PollOption } from "@/lib/types";
+import type { ActionState, Aggregate, PollOption } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
+
+const EMPTY: Aggregate = { status: "open", total: 0, counts: {}, hourly: {} };
+
+const focusOnMount = (el: HTMLElement | null) => el?.focus();
 
 export function PresentView({
   pollId,
@@ -32,6 +40,20 @@ export function PresentView({
   const [confirming, setConfirming] = useState(false);
   const [result, setResult] = useState<ActionState>(null);
   const [pending, startTransition] = useTransition();
+  const returnFocus = useRef(false);
+  const exitRef = useRef<HTMLAnchorElement>(null);
+
+  const cancelConfirm = () => {
+    returnFocus.current = true;
+    setConfirming(false);
+  };
+
+  const closeTriggerRef = (el: HTMLButtonElement | null) => {
+    if (el && returnFocus.current) {
+      returnFocus.current = false;
+      el.focus();
+    }
+  };
 
   const run = (fn: typeof publishPoll) =>
     startTransition(async () => {
@@ -39,14 +61,20 @@ export function PresentView({
 
       setResult(next);
       setConfirming(false);
+
+      // The clicked button unmounts once the new status arrives, so park focus on a control that stays.
+      if (next?.ok) exitRef.current?.focus();
+      else if (fn === closePoll) returnFocus.current = true;
     });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
 
-      if (confirming) setConfirming(false);
-      else router.push(back);
+      if (confirming) {
+        returnFocus.current = true;
+        setConfirming(false);
+      } else router.push(back);
     };
 
     window.addEventListener("keydown", onKey);
@@ -81,6 +109,7 @@ export function PresentView({
               {data.total} {data.total === 1 ? t.vote : t.votes}
             </p>
           )}
+          {data && <TotalAnnouncer total={data.total} />}
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
           {result && !result.ok && (
@@ -101,11 +130,14 @@ export function PresentView({
           {status === "open" &&
             (confirming ? (
               <>
-                <span className="text-sm font-medium">{t.confirmClose}</span>
+                <output className="text-sm font-medium">
+                  {t.confirmClose}
+                </output>
                 <button
+                  ref={focusOnMount}
                   type="button"
                   disabled={pending}
-                  onClick={() => setConfirming(false)}
+                  onClick={cancelConfirm}
                   className="btn-secondary text-sm"
                 >
                   {t.cancel}
@@ -121,6 +153,7 @@ export function PresentView({
               </>
             ) : (
               <button
+                ref={closeTriggerRef}
                 type="button"
                 onClick={() => setConfirming(true)}
                 className="btn-secondary text-sm"
@@ -128,7 +161,7 @@ export function PresentView({
                 {t.close}
               </button>
             ))}
-          <Link href={back} className="btn-secondary text-sm">
+          <Link ref={exitRef} href={back} className="btn-secondary text-sm">
             {t.exitPresent}
             <kbd className="font-mono text-xs text-muted">Esc</kbd>
           </Link>
@@ -141,8 +174,8 @@ export function PresentView({
           <h1 className="text-[clamp(2rem,4.4vw,4.5rem)] leading-[1.05] font-semibold tracking-tight text-balance">
             {question}
           </h1>
-          {data ? (
-            <Distribution options={options} data={data} size="stage" />
+          {data || agg.kind === "loading" ? (
+            <Distribution options={options} data={data ?? EMPTY} size="stage" />
           ) : (
             <ol className="flex flex-col gap-3 text-[clamp(1.25rem,2.4vw,2.25rem)]">
               {options.map((o, i) => (

@@ -83,6 +83,10 @@ export function Distribution({
                   className={`ml-2 text-muted ${stage ? "font-normal" : ""}`}
                 >
                   {count}
+                  <span className="sr-only">
+                    {" "}
+                    {count === 1 ? t.vote : t.votes}
+                  </span>
                 </span>
               </span>
             </div>
@@ -221,8 +225,8 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
             className="flex h-full flex-1 items-end"
           >
             <div
-              className={`w-full rounded-t-bar ${b.key === active.key ? "bg-signal-hover" : "bg-signal"}`}
-              style={{ height: b.count ? `${(b.count / max) * 100}%` : 0 }}
+              className={`h-full w-full origin-bottom rounded-t-bar ${b.key === active.key ? "bg-signal-hover" : "bg-signal"}`}
+              style={{ scale: `1 ${b.count / max}` }}
             />
           </div>
         ))}

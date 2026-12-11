@@ -48,7 +48,6 @@ export function Field({
           <button
             type="button"
             onClick={() => setRevealed((r) => !r)}
-            aria-pressed={revealed}
             aria-label={revealed ? t.hidePassword : t.showPassword}
             className="absolute inset-y-1 right-1 rounded-control px-2 text-xs text-muted hover:text-foreground pointer-coarse:inset-y-0 pointer-coarse:right-0 pointer-coarse:px-3"
           >

@@ -4,7 +4,13 @@ import { useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { messages } from "@/lib/i18n";
 
-export function CopyLinkButton({ url }: { url: string }) {
+export function CopyLinkButton({
+  url,
+  describedBy,
+}: {
+  url: string;
+  describedBy?: string;
+}) {
   const t = messages(useLocale());
   const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
 
@@ -23,6 +29,7 @@ export function CopyLinkButton({ url }: { url: string }) {
       <button
         type="button"
         onClick={copyLink}
+        aria-describedby={describedBy}
         className="btn-secondary text-sm"
       >
         <span className={copy === "copied" ? "animate-swap" : undefined}>

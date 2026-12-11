@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PresentView } from "@/components/present-view";
@@ -7,6 +8,10 @@ import { getLocale } from "@/lib/locale";
 import { pollShareUrl, requestOrigin } from "@/lib/origin";
 import { readPoll } from "@/lib/polls";
 import { getSessionUser } from "@/lib/session";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: messages(await getLocale()).present };
+}
 
 export default async function PresentPollPage({
   params,

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -6,6 +7,10 @@ import { localizedPath, loginPath, messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { readPoll } from "@/lib/polls";
 import { getSessionUser } from "@/lib/session";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: messages(await getLocale()).edit };
+}
 
 export default async function EditPollPage({
   params,

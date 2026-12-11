@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import { type Locale, messages } from "./i18n.ts";
 
 export const PASSWORD_RULES = [
@@ -18,23 +18,27 @@ export const PASSWORD_RULES = [
 function buildAuthSchemas(locale: Locale) {
   const t = messages(locale);
 
-  const email = z
-    .string()
-    .trim()
-    .min(1, t.enterEmail)
-    .pipe(z.email(t.invalidEmail));
+  const email = z.pipe(
+    z.string().check(z.trim(), z.minLength(1, t.enterEmail)),
+    z.email(t.invalidEmail),
+  );
 
   const signIn = z.object({
     email,
-    password: z.string().min(1, t.enterPassword),
+    password: z.string().check(z.minLength(1, t.enterPassword)),
   });
 
   const signUp = z.object({
-    name: z.string().trim().max(60, t.nameLimit),
+    name: z.string().check(z.trim(), z.maxLength(60, t.nameLimit)),
     email,
     password: z
       .string()
-      .refine((v) => PASSWORD_RULES.every((r) => r.test(v)), t.passwordRules),
+      .check(
+        z.refine(
+          (v) => PASSWORD_RULES.every((r) => r.test(v)),
+          t.passwordRules,
+        ),
+      ),
   });
 
   return { signIn, signUp };

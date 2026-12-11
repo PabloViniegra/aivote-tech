@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -11,6 +12,10 @@ import { pollShareUrl, requestOrigin } from "@/lib/origin";
 import { listPollsByOwner, readTotals } from "@/lib/polls";
 import { getSessionUser } from "@/lib/session";
 import type { PollStatus } from "@/lib/types";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: messages(await getLocale()).myPolls };
+}
 
 export default async function DashboardPage() {
   const locale = await getLocale();
@@ -82,6 +87,7 @@ async function PollList() {
       <ul className="flex flex-col divide-y divide-border rounded-control border border-border">
         {polls.map((p) => {
           const total = totals.get(p.id);
+          const questionId = `q-${p.id}`;
 
           return (
             <li
@@ -92,7 +98,10 @@ async function PollList() {
                 href={localizedPath(locale, `/dashboard/${p.id}`)}
                 className="group flex min-w-0 flex-1 flex-col gap-1"
               >
-                <span className="line-clamp-2 font-medium text-pretty group-hover:underline">
+                <span
+                  id={questionId}
+                  className="line-clamp-2 font-medium text-pretty group-hover:underline"
+                >
                   {p.question}
                 </span>
                 <span className="font-mono text-xs text-muted tabular-nums">
@@ -104,16 +113,22 @@ async function PollList() {
               </Link>
               <div className="flex shrink-0 flex-wrap items-center gap-3">
                 <StatusBadge status={p.status} />
-                {p.status === "draft" && <PublishButton pollId={p.id} />}
+                {p.status === "draft" && (
+                  <PublishButton pollId={p.id} describedBy={questionId} />
+                )}
                 {p.status === "open" && (
                   <Link
                     href={localizedPath(locale, `/dashboard/${p.id}/present`)}
+                    aria-describedby={questionId}
                     className="btn-secondary text-sm"
                   >
                     {t.present}
                   </Link>
                 )}
-                <CopyLinkButton url={pollShareUrl(origin, p.id)} />
+                <CopyLinkButton
+                  url={pollShareUrl(origin, p.id)}
+                  describedBy={questionId}
+                />
               </div>
             </li>
           );

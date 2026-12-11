@@ -11,7 +11,7 @@ import {
 import { createPoll, updatePoll } from "@/app/actions/polls";
 import { FormError } from "@/components/form-error";
 import { useLocale } from "@/components/locale-provider";
-import { LETTERS } from "@/components/vote-poll";
+import { LETTERS } from "@/components/option-letters";
 import { localizedPath, messages } from "@/lib/i18n";
 import { parsePollDraft } from "@/lib/poll-input";
 
@@ -132,6 +132,12 @@ export function PollForm({ pollId, initial }: PollFormProps) {
         setPublishing(formData.get("intent") === "publish");
 
         if (draft.ok) startTransition(() => action(formData));
+        else
+          e.currentTarget
+            .querySelector<HTMLElement>(
+              draft.field === "question" ? "#question" : 'input[name="option"]',
+            )
+            ?.focus();
       }}
       onInput={(e) => {
         setClientError(null);
@@ -204,6 +210,12 @@ export function PollForm({ pollId, initial }: PollFormProps) {
                   const form = e.currentTarget.form;
 
                   if (form) findDuplicates(form, i);
+
+                  const inputs = form?.querySelectorAll<HTMLInputElement>(
+                    'input[name="option"]',
+                  );
+
+                  inputs?.[i === inputs.length - 1 ? i - 1 : i + 1]?.focus();
                   setRows((r) => r.filter((x) => x !== id));
                 }}
                 aria-label={`${t.removeOption} ${i + 1}`}

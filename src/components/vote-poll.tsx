@@ -12,29 +12,32 @@ import {
 import { vote } from "@/app/actions/polls";
 import { useLocale } from "@/components/locale-provider";
 import { OptionIcon } from "@/components/option-icon";
+import { LETTERS } from "@/components/option-letters";
 import {
   Distribution,
   StatusBadge,
   TotalAnnouncer,
 } from "@/components/results";
 import { localizedPath, loginPath, messages } from "@/lib/i18n";
-import type { PollOption } from "@/lib/types";
+import type { Aggregate, PollOption } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
 
 export type Viewer =
   | { kind: "guest"; unverified: boolean }
   | { kind: "member"; votedOptionId: string | null };
 
-export const LETTERS = "ABCDEFGHIJ";
+const focusOnMount = (el: HTMLElement | null) => el?.focus();
 
 export function VotePoll({
   pollId,
   options,
+  initialStatus,
   viewer,
   initialChoice,
 }: {
   pollId: string;
   options: PollOption[];
+  initialStatus: Aggregate["status"];
   viewer: Viewer;
   initialChoice: string | null;
 }) {
@@ -64,15 +67,6 @@ export function VotePoll({
     }
   }, [state]);
 
-  if (agg.kind === "loading") {
-    return (
-      <div aria-busy>
-        <span className="sr-only">{t.loadingPoll}</span>
-        <OptionsSkeleton count={options.length} />
-      </div>
-    );
-  }
-
   if (agg.kind === "error") {
     return (
       <p
@@ -93,7 +87,8 @@ export function VotePoll({
     );
   }
 
-  const { data } = agg;
+  const data = agg.kind === "ready" ? agg.data : null;
+  const status = data?.status ?? initialStatus;
 
   const votedId =
     state?.ok === true
@@ -107,8 +102,7 @@ export function VotePoll({
   const choice = options.find((o) => o.id === votedId);
   const next = `/p/${pollId}`;
 
-  const canPick =
-    data.status === "open" && !voted && !(guest && viewer.unverified);
+  const canPick = status === "open" && !voted && !(guest && viewer.unverified);
 
   const nextWithChoice = selected
     ? `${next}?choice=${encodeURIComponent(selected)}`
@@ -155,7 +149,7 @@ export function VotePoll({
             {options.map((o, i) => (
               <label
                 key={o.id}
-                className="group flex cursor-pointer items-center gap-4 rounded-control border border-border px-4 py-3.5 transition-colors hover:border-muted has-checked:border-signal has-checked:bg-signal/5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground"
+                className="group flex cursor-pointer items-center gap-4 rounded-control border border-control px-4 py-3.5 transition-colors hover:border-muted has-checked:border-signal has-checked:bg-signal/5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground"
               >
                 <input
                   type="radio"
@@ -192,7 +186,9 @@ export function VotePoll({
               {pending ? t.sending : guest ? t.signInToSubmit : t.submitVote}
             </button>
             {state && !state.ok && (
-              <output className="text-sm text-alert">{state.message}</output>
+              <p role="alert" className="text-sm text-alert">
+                {state.message}
+              </p>
             )}
           </div>
           {guest && (
@@ -213,7 +209,11 @@ export function VotePoll({
       )}
 
       {voted && (
-        <output className="animate-rise flex items-start gap-4 rounded-control border border-border bg-surface px-5 py-4">
+        <output
+          ref={state?.ok ? focusOnMount : undefined}
+          tabIndex={-1}
+          className="animate-rise focus:outline-none flex items-start gap-4 rounded-control border border-border bg-surface px-5 py-4"
+        >
           <CheckMark />
           <span className="flex flex-col gap-1">
             <span className="font-medium">
@@ -228,11 +228,11 @@ export function VotePoll({
         </output>
       )}
 
-      {guest && viewer.unverified && data.status === "open" && (
+      {guest && viewer.unverified && status === "open" && (
         <VerifyPrompt next={next} />
       )}
 
-      {!voted && data.status === "closed" && (
+      {!voted && status === "closed" && (
         <p className="rounded-control border border-border bg-surface px-5 py-4 font-medium">
           {t.votingClosed}
         </p>
@@ -243,34 +243,46 @@ export function VotePoll({
         aria-labelledby="results"
         className="flex scroll-mt-24 flex-col gap-5"
       >
-        <div className="flex items-end justify-between gap-4 border-b border-border pb-3">
-          <div className="flex flex-col gap-1">
-            <span className="eyebrow">{t.results}</span>
-            <h2 id="results" className="text-lg font-semibold">
-              <span className="tabular-nums">{data.total}</span>{" "}
-              {data.total === 1 ? t.vote : t.votes}
-            </h2>
-          </div>
-          <StatusBadge status={data.status} total={data.total} />
-        </div>
-        {voted || data.status === "closed" ? (
-          <Distribution
-            options={options}
-            data={data}
-            highlightId={votedId}
-            fresh={state?.ok === true}
-          />
-        ) : (
-          <details>
-            <summary className="cursor-pointer text-sm text-muted hover:text-foreground pointer-coarse:py-2">
-              {t.showResults}
-            </summary>
-            <div className="mt-4">
-              <Distribution options={options} data={data} />
+        {data ? (
+          <>
+            <div className="flex items-end justify-between gap-4 border-b border-border pb-3">
+              <div className="flex flex-col gap-1">
+                <span className="eyebrow">{t.results}</span>
+                <h2 id="results" className="text-lg font-semibold">
+                  <span className="tabular-nums">{data.total}</span>{" "}
+                  {data.total === 1 ? t.vote : t.votes}
+                </h2>
+              </div>
+              <StatusBadge status={data.status} total={data.total} />
             </div>
-          </details>
+            {voted || data.status === "closed" ? (
+              <Distribution
+                options={options}
+                data={data}
+                highlightId={votedId}
+                fresh={state?.ok === true}
+              />
+            ) : (
+              <details>
+                <summary className="cursor-pointer text-sm text-muted hover:text-foreground pointer-coarse:py-2">
+                  {t.showResults}
+                </summary>
+                <div className="mt-4">
+                  <Distribution options={options} data={data} />
+                </div>
+              </details>
+            )}
+            <TotalAnnouncer total={data.total} />
+          </>
+        ) : (
+          <div aria-busy className="flex flex-col gap-5">
+            <h2 id="results" className="eyebrow">
+              {t.results}
+            </h2>
+            <span className="sr-only">{t.loadingPoll}</span>
+            <div className="h-5 w-24 rounded-control bg-track motion-safe:animate-pulse" />
+          </div>
         )}
-        <TotalAnnouncer total={data.total} />
       </section>
     </div>
   );
@@ -327,19 +339,5 @@ function CheckMark() {
       <circle cx="10" cy="10" r="8.5" />
       <path d="m6.5 10.2 2.3 2.3 4.7-4.9" />
     </svg>
-  );
-}
-
-export function OptionsSkeleton({ count }: { count: number }) {
-  return (
-    <div className="flex flex-col gap-2" aria-hidden>
-      {Array.from({ length: count }, (_, i) => (
-        <div
-          // biome-ignore lint/suspicious/noArrayIndexKey: static placeholders with no identity
-          key={i}
-          className="h-14 rounded-control border border-border motion-safe:animate-pulse"
-        />
-      ))}
-    </div>
   );
 }

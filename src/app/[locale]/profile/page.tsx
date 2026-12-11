@@ -15,7 +15,10 @@ import { readPreferredLocale } from "@/lib/profile";
 import { getSessionUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: `${messages(await getLocale()).profile} · AIVote` };
+  return {
+    title: messages(await getLocale()).profile,
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function ProfilePage({

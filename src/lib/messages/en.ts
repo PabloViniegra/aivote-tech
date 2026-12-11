@@ -39,6 +39,7 @@ export default {
   created: "created",
   createFirst: "Create your first poll",
   createPoll: "Create a poll",
+  createPollHint: "You'll sign in with Google or email first.",
   createYourAccount: "Create your account",
   creating: "Creating…",
   creatingAccount: "Creating account…",
@@ -62,9 +63,12 @@ export default {
   enterEmail: "Enter your email.",
   enterEmailForReset: "Enter your email above, then try again.",
   enterPassword: "Enter your password.",
+  errorDescription: "We couldn't load this page. Please try again.",
+  errorTitle: "Something went wrong",
   exampleQuestion: "How often do you use an AI assistant while coding?",
   exitPresent: "Exit presentation",
-  featuredIntro: "Sign in to answer. Results are public and update live.",
+  featuredIntro:
+    "Sign in to answer: one vote per verified account. Results are public and update live.",
   featuredIntroSignedIn:
     "Results are public and update live. You can vote once per open poll.",
   featuredPoll: "Featured poll",
@@ -77,6 +81,16 @@ export default {
   homeIntro:
     "Create a poll, share the link and see every vote arrive in real time. Built for talks, meetups and community sessions about how developers use AI.",
   hour: "Hour",
+  howDraftBody:
+    "Write the question and its options. It stays a private draft until you publish it.",
+  howDraftTitle: "Draft it",
+  howPresentBody:
+    "Present mode puts the question on the projector with a QR code, so the room votes from their phones.",
+  howPresentTitle: "Put it on screen",
+  howTitle: "From draft to the big screen",
+  howWatchBody:
+    "Counts and percentages update as votes arrive, with an hourly breakdown of when the room answered. One vote per verified account keeps the tally honest.",
+  howWatchTitle: "Watch it land",
   invalidCredential: "That email and password don't match.",
   invalidEmail: "Enter a valid email address.",
   invalidLanguage: "Choose a supported language.",
@@ -125,6 +139,7 @@ export default {
   openOrResend: "Open it and come back here, or send a new link below.",
   opensAutomatically:
     "This page opens the poll as soon as the organizer publishes it. No need to reload.",
+  openPoll: "Open the poll",
   openToContinue: "Open it, then come back here to continue.",
   option: "Option",
   optionCountError: "Add between 2 and 10 options.",
@@ -145,6 +160,7 @@ export default {
   pendingEmailLink:
     "Your email isn’t confirmed yet. Use the link we sent earlier to",
   pickOption: "Pick an option.",
+  pickToVote: "Pick an answer to vote on the poll page.",
   poll: "Poll",
   pollNotFound: "Poll not found.",
   popupBlocked:
@@ -166,6 +182,7 @@ export default {
     "If an account exists for that email, we sent a link to reset your password.",
   results: "Results",
   resultsError: "Live results couldn't load. Refresh the page to try again.",
+  resultsWhenOpen: "Results will appear here once it opens.",
   ruleMet: "(met)",
   save: "Save language",
   saveAsDraft: "Save as draft",
@@ -175,6 +192,7 @@ export default {
   saveFailed: "Could not save your language. Try again.",
   saving: "Saving…",
   scanToVote: "Scan to vote",
+  scanToTry: "Scan to answer the featured poll",
   sendEmailFailed: "Couldn't send the email. Try again.",
   sending: "Sending…",
   sentEmailLink: "We sent a confirmation link to",
@@ -211,6 +229,7 @@ export default {
   timeline: "Votes over time",
   tooManyAttempts: "Too many attempts. Wait a minute and try again.",
   totalVotes: "Total votes",
+  tryAgain: "Try again",
   tryFeatured: "Try the featured poll",
   unique: "unique",
   verified: "Verified",

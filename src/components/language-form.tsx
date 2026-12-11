@@ -107,7 +107,7 @@ export function LanguageForm({
               />
               <span
                 aria-hidden
-                className="size-4 shrink-0 rounded-pill border border-border transition-[border] group-has-checked:border-5 group-has-checked:border-foreground"
+                className="size-4 shrink-0 rounded-pill border border-control transition-[border] group-has-checked:border-5 group-has-checked:border-foreground"
               />
               <span className="flex-1">{LANGUAGE_NAMES[option]}</span>
               {option === savedLocale && (

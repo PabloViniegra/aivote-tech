@@ -1,8 +1,6 @@
 "use client";
 
-import { doc, onSnapshot } from "firebase/firestore";
 import { useEffect, useState } from "react";
-import { clientDb } from "@/lib/firebase/client";
 import type { Aggregate } from "@/lib/types";
 
 export type AggregateState =
@@ -15,17 +13,36 @@ export function useAggregate(pollId: string): AggregateState {
   const [state, setState] = useState<AggregateState>({ kind: "loading" });
 
   useEffect(() => {
-    return onSnapshot(
-      doc(clientDb, "aggregates", pollId),
-      (snap) =>
-        setState(
-          snap.exists()
-            ? // SAFETY: aggregates are written only by the publish/close/vote Server Actions with this shape; client writes are denied by firestore.rules.
-              { kind: "ready", data: snap.data() as Aggregate }
-            : { kind: "missing" },
-        ),
+    let unsubscribe: (() => void) | undefined;
+    let cancelled = false;
+
+    // Loaded lazily so the ~130 KB Firestore SDK stays off the hydration critical path.
+    Promise.all([
+      import("firebase/firestore"),
+      import("@/lib/firebase/client"),
+    ]).then(
+      ([{ doc, onSnapshot }, { clientDb }]) => {
+        if (cancelled) return;
+
+        unsubscribe = onSnapshot(
+          doc(clientDb, "aggregates", pollId),
+          (snap) =>
+            setState(
+              snap.exists()
+                ? // SAFETY: aggregates are written only by the publish/close/vote Server Actions with this shape; client writes are denied by firestore.rules.
+                  { kind: "ready", data: snap.data() as Aggregate }
+                : { kind: "missing" },
+            ),
+          () => setState({ kind: "error" }),
+        );
+      },
       () => setState({ kind: "error" }),
     );
+
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
   }, [pollId]);
 
   return state;

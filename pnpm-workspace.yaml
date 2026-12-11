@@ -3,3 +3,6 @@ allowBuilds:
   protobufjs: false
   sharp: false
   unrs-resolver: false
+
+overrides:
+  "@grpc/grpc-js": ">=1.13.6"
