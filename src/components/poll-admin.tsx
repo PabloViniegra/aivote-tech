@@ -334,12 +334,12 @@ function ShareLink({
         <h2 id="share" className="eyebrow">
           {t.shareLink}
         </h2>
-        <a
-          href={shareUrl}
+        <Link
+          href={localizedPath(locale, `/p/${pollId}`)}
           className="font-mono text-lg break-all hover:underline"
         >
           {shareUrl.replace(/^https?:\/\//, "")}
-        </a>
+        </Link>
         {draft && <p className="text-sm text-muted">{t.draftShareHint}</p>}
         <div className="flex flex-wrap gap-2">
           <CopyLinkButton url={shareUrl} />

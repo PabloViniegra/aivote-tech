@@ -1,6 +1,6 @@
 const BASE = "http://internal.invalid";
 
-const FALLBACK = "/dashboard";
+const FALLBACK = "/";
 
 export function safeNext(value: string | null | undefined) {
   if (!value?.startsWith("/")) return FALLBACK;

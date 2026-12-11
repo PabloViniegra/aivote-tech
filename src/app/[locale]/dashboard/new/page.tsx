@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PollForm } from "@/components/poll-form";
+import { localizeFeaturedPoll } from "@/lib/featured-localized";
 import { type Locale, localizedPath, loginPath, messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { readPoll } from "@/lib/polls";
@@ -70,7 +71,8 @@ async function SourcedForm({
   }
 
   // Crafted ids can make Firestore throw; a missing source just means a blank form.
-  const source = sourceId ? await readPoll(sourceId).catch(() => null) : null;
+  const stored = sourceId ? await readPoll(sourceId).catch(() => null) : null;
+  const source = stored ? localizeFeaturedPoll(stored, locale) : null;
 
   return (
     <PollForm

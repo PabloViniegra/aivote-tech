@@ -6,6 +6,7 @@ import { CopyLinkButton } from "@/components/copy-link-button";
 import { PollStatusSummary } from "@/components/poll-status-summary";
 import { PublishButton } from "@/components/publish-button";
 import { StatusBadge } from "@/components/results";
+import { localizeFeaturedPoll } from "@/lib/featured-localized";
 import { localizedPath, loginPath, messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { pollShareUrl, requestOrigin } from "@/lib/origin";
@@ -52,7 +53,9 @@ async function PollList() {
     year: "numeric",
   });
 
-  const polls = await listPollsByOwner(user.uid);
+  const polls = (await listPollsByOwner(user.uid)).map((poll) =>
+    localizeFeaturedPoll(poll, locale),
+  );
 
   if (!polls.length) {
     return (

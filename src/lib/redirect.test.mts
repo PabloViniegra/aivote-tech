@@ -8,7 +8,7 @@ test("sign-in returns voters to their poll, preserving search and fragment", () 
   assert.equal(safeNext(destination), destination);
 });
 
-test("sign-in falls back to the dashboard for absent or external destinations", () => {
+test("sign-in falls back to home for absent or external destinations", () => {
   for (const destination of [
     undefined,
     null,
@@ -17,6 +17,6 @@ test("sign-in falls back to the dashboard for absent or external destinations", 
     "//example.com/poll",
     "/old/..//example.com/poll",
   ]) {
-    assert.equal(safeNext(destination), "/dashboard");
+    assert.equal(safeNext(destination), "/");
   }
 });

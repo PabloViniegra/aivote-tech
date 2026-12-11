@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   type Locale,
@@ -18,7 +19,6 @@ type LanguageSaveState =
 
 export async function saveLanguage(
   locale: string,
-  _previous: LanguageSaveState,
   formData: FormData,
 ): Promise<LanguageSaveState> {
   const currentLocale = parseLocale(locale);
@@ -37,6 +37,8 @@ export async function saveLanguage(
     return { ok: false, message: t.saveFailed };
   }
 
+  revalidatePath("/[locale]/profile", "page");
+
   if (preferred.data !== currentLocale)
     redirect(`${localizedPath(preferred.data, "/profile")}?saved=1`);
 
@@ -49,5 +51,11 @@ export async function rememberLanguage(locale: string) {
 
   if (!preferred.success || !user) return;
 
-  await writePreferredLocale(user.uid, preferred.data).catch(() => undefined);
+  try {
+    await writePreferredLocale(user.uid, preferred.data);
+  } catch {
+    return;
+  }
+
+  revalidatePath("/[locale]/profile", "page");
 }

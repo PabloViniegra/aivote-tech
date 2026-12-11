@@ -34,7 +34,7 @@ test("changing language keeps a shared poll destination and its query and fragme
     localizedPath("en", localizedPath("es", path)),
     "/en/p/example?source=talk#results",
   );
-  assert.equal(localizedPath("es", safeNext("//example.com")), "/es/dashboard");
+  assert.equal(localizedPath("es", safeNext("//example.com")), "/es");
 });
 
 test("authentication and poll validation return messages for the selected language", () => {

@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  type FormEvent,
-  startTransition,
-  useActionState,
-  useEffect,
-  useState,
-} from "react";
+import { type FormEvent, useEffect, useState, useTransition } from "react";
 import { saveLanguage } from "@/app/actions/profile";
 import { ButtonLabel } from "@/components/button-label";
 import { useLocale } from "@/components/locale-provider";
@@ -27,10 +21,10 @@ export function LanguageForm({
   const locale = useLocale();
   const t = messages(locale);
 
-  const [state, action, pending] = useActionState(
-    saveLanguage.bind(null, locale),
-    null,
-  );
+  const [pending, startTransition] = useTransition();
+
+  const [state, setState] =
+    useState<Awaited<ReturnType<typeof saveLanguage>>>(null);
 
   const savedLocale = state?.ok ? state.locale : preference.locale;
   const [selected, setSelected] = useState<Locale>(savedLocale ?? locale);
@@ -38,10 +32,31 @@ export function LanguageForm({
   const [arrivedSaved, setArrivedSaved] = useState(false);
 
   useEffect(() => {
-    if (!justSaved) return;
+    // Re-syncs form state when Next.js restores a cached [locale] route or preference updates.
+    setSelected(preference.locale ?? locale);
+    setSubmitted(null);
+    setState((prev) =>
+      prev?.ok && prev.locale === preference.locale ? prev : null,
+    );
+
+    return () => {
+      setState(null);
+      setSubmitted(null);
+    };
+  }, [preference.locale, locale]);
+
+  useEffect(() => {
+    if (!justSaved) {
+      setArrivedSaved(false);
+
+      return;
+    }
+
     // Rendered after mount so the live region announces it; the flag is then dropped so a reload doesn't repeat it.
     setArrivedSaved(true);
     window.history.replaceState(null, "", window.location.pathname);
+
+    return () => setArrivedSaved(false);
   }, [justSaved]);
 
   // A native form action resets the radios to their mount-time default after every submit, desyncing them from `selected`.
@@ -51,7 +66,9 @@ export function LanguageForm({
 
     const formData = new FormData(event.currentTarget);
 
-    startTransition(() => action(formData));
+    startTransition(async () => {
+      setState(await saveLanguage(locale, formData));
+    });
   };
 
   const status =
