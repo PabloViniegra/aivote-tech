@@ -243,28 +243,67 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
         <span>{buckets[0].label}</span>
         <span>{buckets[buckets.length - 1].label}</span>
       </div>
-      <details className="mt-2 text-sm">
-        <summary className="cursor-pointer text-muted hover:text-foreground pointer-coarse:py-3">
+      <details className="group mt-4 text-sm">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-bar text-muted transition-colors hover:text-foreground pointer-coarse:py-3 [&::-webkit-details-marker]:hidden">
+          <svg
+            viewBox="0 0 16 16"
+            className="size-3.5 shrink-0 transition-transform duration-150 ease-out group-open:rotate-90 motion-reduce:transition-none"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m6 4 4 4-4 4" />
+          </svg>
           {t.showTable}
         </summary>
-        <table className="mt-2 w-full text-left">
-          <thead>
-            <tr>
-              <th className="font-medium">{t.hour}</th>
-              <th className="font-medium">{t.votesHeading}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {buckets.map((b) =>
-              b.count ? (
-                <tr key={b.key}>
-                  <td>{b.label}</td>
-                  <td className="tabular-nums">{b.count}</td>
-                </tr>
-              ) : null,
-            )}
-          </tbody>
-        </table>
+        <div className="mt-3 max-h-72 overflow-y-auto rounded-control border border-border">
+          <table className="w-full border-separate border-spacing-0 text-left">
+            <thead>
+              <tr>
+                <th
+                  scope="col"
+                  className="eyebrow sticky top-0 border-b border-border bg-surface px-4 py-2.5 font-normal"
+                >
+                  {t.hour}
+                </th>
+                <th
+                  scope="col"
+                  className="eyebrow sticky top-0 border-b border-border bg-surface px-4 py-2.5 text-right font-normal"
+                >
+                  {t.votesHeading}
+                </th>
+              </tr>
+            </thead>
+            <tbody
+              className="[&_tr:not(:last-child)_td]:border-b [&_tr:not(:last-child)_td]:border-border"
+              onPointerLeave={(e) => {
+                if (e.pointerType === "mouse") setActiveKey(null);
+              }}
+            >
+              {buckets.map((b) =>
+                b.count ? (
+                  <tr
+                    key={b.key}
+                    onPointerEnter={() => setActiveKey(b.key)}
+                    className={`transition-colors hover:bg-surface ${
+                      b.key === activeKey ? "bg-surface" : ""
+                    }`}
+                  >
+                    <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-foreground sm:text-sm">
+                      {b.label}
+                    </td>
+                    <td className="px-4 py-2.5 text-right font-mono text-sm font-medium tabular-nums text-foreground">
+                      {b.count}
+                    </td>
+                  </tr>
+                ) : null,
+              )}
+            </tbody>
+          </table>
+        </div>
       </details>
     </figure>
   );
