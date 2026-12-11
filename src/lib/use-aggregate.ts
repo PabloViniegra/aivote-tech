@@ -29,7 +29,7 @@ export function useAggregate(pollId: string): AggregateState {
           (snap) =>
             setState(
               snap.exists()
-                ? // SAFETY: aggregates are written only by the publish/close/vote Server Actions with this shape; client writes are denied by firestore.rules.
+                ? // SAFETY: aggregates are written only by the publish/close Server Actions and the countVote Cloud Function with this shape; client writes are denied by firestore.rules.
                   { kind: "ready", data: snap.data() as Aggregate }
                 : { kind: "missing" },
             ),

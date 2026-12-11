@@ -27,6 +27,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm --dir functions install --frozen-lockfile
+      - run: pnpm --dir functions run build
 
   deploy:
     needs: check
@@ -40,6 +42,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -47,4 +50,6 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
-      - run: npx -y firebase-tools@latest deploy --only apphosting,firestore --project aivote-tech --non-interactive --force
+      # countVote must be live before the app that writes counted: false responses.
+      - run: npx -y firebase-tools@latest deploy --only firestore,functions --project aivote-tech --non-interactive --force
+      - run: npx -y firebase-tools@latest deploy --only apphosting --project aivote-tech --non-interactive --force

@@ -12,6 +12,10 @@ import {
   transitionPoll,
   updateDraft,
 } from "@/lib/poll-mutations";
+import {
+  countActivePollsByOwner,
+  MAX_ACTIVE_POLLS_PER_OWNER,
+} from "@/lib/polls";
 import { getSessionUser } from "@/lib/session";
 import type { ActionState } from "@/lib/types";
 
@@ -31,6 +35,10 @@ export async function createPoll(
   const draft = parsePollDraft(formData, locale);
 
   if (!draft.ok) return draft;
+
+  if ((await countActivePollsByOwner(user.uid)) >= MAX_ACTIVE_POLLS_PER_OWNER) {
+    return { ok: false, message: messages(locale).pollLimitReached };
+  }
 
   const pollId = await insertPoll(user.uid, draft.question, draft.labels);
 

@@ -2,7 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /aggregates/{surveyId} {
-      allow read: if true;
+      // Readable by id only; listing would expose every poll id.
+      allow get: if true;
+      allow list: if false;
       allow write: if false;
     }
     match /{document=**} {

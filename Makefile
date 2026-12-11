@@ -33,8 +33,9 @@ auth: ## Login en Firebase y credenciales ADC para firebase-admin local
 	$(FIREBASE) login
 	$(GCLOUD) auth application-default login
 
-deploy: check ## Despliega App Hosting + reglas e índices de Firestore
-	$(FIREBASE) deploy --only apphosting,firestore --project $(PROJECT)
+deploy: check ## Despliega Firestore + Cloud Functions y después App Hosting
+	$(FIREBASE) deploy --only firestore,functions --project $(PROJECT)
+	$(FIREBASE) deploy --only apphosting --project $(PROJECT)
 
 deploy-app: check ## Despliega solo App Hosting desde el código local
 	$(FIREBASE) deploy --only apphosting --project $(PROJECT)

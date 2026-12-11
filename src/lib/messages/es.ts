@@ -165,6 +165,8 @@ export default {
   pickOption: "Elige una opción.",
   pickToVote: "Elige una respuesta para votar en la página de la encuesta.",
   poll: "Encuesta",
+  pollLimitReached:
+    "Has alcanzado el límite de borradores y encuestas abiertas. Cierra o borra una para crear otra.",
   pollNotFound: "No se ha encontrado la encuesta.",
   popupBlocked:
     "El navegador ha bloqueado la ventana de Google. Permite las ventanas emergentes y vuelve a intentarlo.",

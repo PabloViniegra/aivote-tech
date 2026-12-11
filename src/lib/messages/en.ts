@@ -162,6 +162,8 @@ export default {
   pickOption: "Pick an option.",
   pickToVote: "Pick an answer to vote on the poll page.",
   poll: "Poll",
+  pollLimitReached:
+    "You've reached the limit of drafts and open polls. Close or delete one to create another.",
   pollNotFound: "Poll not found.",
   popupBlocked:
     "Your browser blocked the Google window. Allow pop-ups and try again.",

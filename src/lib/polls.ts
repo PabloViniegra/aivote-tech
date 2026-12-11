@@ -22,7 +22,12 @@ function toPoll(id: string, data: PollDoc): Poll {
   };
 }
 
+// Rejects ids Firestore treats as reserved or invalid (e.g. "__x__") so a crafted URL is a miss, not a server error.
+const POLL_ID = /^(?!__.*__$)[A-Za-z0-9_-]{1,128}$/;
+
 export async function readPoll(id: string, transaction?: Transaction) {
+  if (!POLL_ID.test(id)) return null;
+
   const ref = db.collection("polls").doc(id);
   const snap = await (transaction ? transaction.get(ref) : ref.get());
 
@@ -40,6 +45,19 @@ export async function listPollsByOwner(ownerId: string) {
 
   // SAFETY: polls are written only by the createPoll Server Action with this shape; client writes are denied by firestore.rules.
   return snap.docs.map((d) => toPoll(d.id, d.data() as PollDoc));
+}
+
+export const MAX_ACTIVE_POLLS_PER_OWNER = 50;
+
+export async function countActivePollsByOwner(ownerId: string) {
+  const snap = await db
+    .collection("polls")
+    .where("ownerId", "==", ownerId)
+    .where("status", "in", ["draft", "open"])
+    .count()
+    .get();
+
+  return snap.data().count;
 }
 
 const POLL_STATUSES: PollStatus[] = ["open", "draft", "closed"];
@@ -65,7 +83,7 @@ export async function readTotals(pollIds: string[]) {
     ...pollIds.map((id) => db.collection("aggregates").doc(id)),
   );
 
-  // SAFETY: aggregates are written only by poll Server Actions with a numeric total; client writes are denied by firestore.rules.
+  // SAFETY: aggregates are written only by poll Server Actions and the countVote Cloud Function with a numeric total; client writes are denied by firestore.rules.
   return new Map(snaps.map((s) => [s.id, (s.get("total") as number) ?? 0]));
 }
 

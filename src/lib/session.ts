@@ -15,7 +15,7 @@ export const getSessionUser = cache(async () => {
   await io();
 
   try {
-    const decoded = await adminAuth.verifySessionCookie(token);
+    const decoded = await adminAuth.verifySessionCookie(token, true);
 
     return {
       uid: decoded.uid,

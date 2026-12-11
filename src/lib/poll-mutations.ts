@@ -125,7 +125,6 @@ export async function recordVote(
   locale: Locale,
 ) {
   const t = messages(locale);
-  const hour = new Date().toISOString().slice(0, 13).replace(/\D/g, "");
 
   try {
     return await db.runTransaction(async (transaction) => {
@@ -135,20 +134,17 @@ export async function recordVote(
       if (selectionError) return { ok: false, message: selectionError };
 
       // Deterministic id + create() rejects a second vote from the same voter without an extra read.
+      // The countVote Cloud Function (functions/src/index.ts) increments aggregates/{pollId} from this document.
       transaction.create(
         db.collection("responses").doc(responseId(pollId, uid)),
         {
           pollId,
           optionId,
           uid,
+          counted: false,
           createdAt: FieldValue.serverTimestamp(),
         },
       );
-      transaction.update(db.collection("aggregates").doc(pollId), {
-        total: FieldValue.increment(1),
-        [`counts.${optionId}`]: FieldValue.increment(1),
-        [`hourly.${hour}`]: FieldValue.increment(1),
-      });
 
       return { ok: true, message: t.voteCounted };
     });
