@@ -23,19 +23,19 @@ export function FeaturedPollRow({
   return (
     <Link
       href={localizedPath(locale, `/p/${pollId}`)}
-      className="group grid gap-3 py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-8"
+      className="group grid gap-3 py-5 lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-center lg:gap-4"
     >
       <span className="font-medium text-balance group-hover:underline group-hover:underline-offset-4">
         {question}
       </span>
-      <span className="flex items-center gap-4 text-muted">
+      <span className="flex min-h-7.5 items-center gap-3 text-muted lg:justify-end">
         {voted && (
           <span className="rounded-pill border border-signal/40 px-2.5 py-0.5 text-xs text-signal">
             {t.voted}
           </span>
         )}
         {data && data.status !== "open" && <StatusBadge status={data.status} />}
-        <span className="min-w-[8ch] font-mono text-xs tabular-nums sm:text-right">
+        <span className="min-w-[10ch] font-mono text-xs tabular-nums lg:text-right">
           {data ? (
             `${data.total} ${data.total === 1 ? t.vote : t.votes}`
           ) : agg.kind === "loading" ? (
@@ -49,7 +49,7 @@ export function FeaturedPollRow({
         </span>
         <span
           aria-hidden
-          className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+          className="ms-auto transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none lg:ms-0"
         >
           →
         </span>

@@ -6,7 +6,7 @@ import { LanguageLink } from "@/components/language-link";
 import { LocaleContext } from "@/components/locale-provider";
 import { Logo } from "@/components/logo";
 import { SessionNav } from "@/components/session-nav";
-import { LOCALES, localizedPath, messages } from "@/lib/i18n";
+import { LANGUAGE_NAMES, LOCALES, localizedPath, messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { getSessionUser } from "@/lib/session";
 import { SITE_URL, sharedOpenGraph } from "@/lib/site";
@@ -16,12 +16,14 @@ const monaSans = Mona_Sans({
   variable: "--font-mona-sans",
   subsets: ["latin"],
   axes: ["wdth"],
+  display: "optional",
 });
 
 const martianMono = Martian_Mono({
   variable: "--font-martian-mono",
   subsets: ["latin"],
   axes: ["wdth"],
+  display: "optional",
   preload: false,
 });
 
@@ -64,13 +66,15 @@ export default async function RootLayout({
             {t.skip}
           </a>
           <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur-sm">
-            <div className="mx-auto flex min-h-14 w-full max-w-wide flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6">
+            <div className="mx-auto grid min-h-14 w-full max-w-wide grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-2 px-4 py-2 max-[24rem]:grid-cols-1 sm:gap-x-4 sm:px-6">
               <Link href={localizedPath(locale, "/")} aria-label={t.home}>
-                <Logo />
+                <Logo compact />
               </Link>
-              <Suspense fallback={<div className="h-9 pointer-coarse:h-11" />}>
-                <SessionNav locale={locale} />
-              </Suspense>
+              <div className="flex min-h-9 min-w-0 justify-end pointer-coarse:min-h-11 max-[24rem]:justify-start">
+                <Suspense>
+                  <SessionNav locale={locale} />
+                </Suspense>
+              </div>
             </div>
           </header>
           <main
@@ -83,7 +87,16 @@ export default async function RootLayout({
             <div className="mx-auto flex w-full max-w-wide flex-wrap items-center justify-between gap-2 px-6 py-6 text-sm text-muted">
               <Logo />
               <p className="text-pretty">{t.tagline}</p>
-              <Suspense>
+              <Suspense
+                fallback={
+                  <span
+                    className="invisible inline-flex items-center pointer-coarse:min-h-11"
+                    aria-hidden
+                  >
+                    {LANGUAGE_NAMES[locale === "en" ? "es" : "en"]}
+                  </span>
+                }
+              >
                 <FooterLanguageLink />
               </Suspense>
             </div>

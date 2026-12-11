@@ -36,34 +36,40 @@ export function Distribution({
   size = "default",
 }: {
   options: PollOption[];
-  data: Aggregate;
+  data: Aggregate | null;
   highlightId?: string | null;
   fresh?: boolean;
-  size?: "default" | "stage";
+  size?: "default" | "preview" | "stage";
 }) {
   const locale = useLocale();
   const t = messages(locale);
-  const leaders = new Set(leadingOptions(options, data).map((o) => o.id));
+
+  const leaders = new Set(
+    data ? leadingOptions(options, data).map((o) => o.id) : [],
+  );
+
   const stage = size === "stage";
+  const preview = size === "preview";
+  const listGap = stage ? "gap-7" : preview ? "gap-2" : "gap-4";
 
   return (
-    <ul className={`flex flex-col ${stage ? "gap-7" : "gap-4"}`}>
+    <ul aria-busy={!data || undefined} className={`flex flex-col ${listGap}`}>
       {options.map((o) => {
-        const count = data.counts[o.id] ?? 0;
-        const pct = data.total ? Math.round((count / data.total) * 100) : 0;
+        const count = data?.counts[o.id] ?? 0;
+        const pct = data?.total ? Math.round((count / data.total) * 100) : 0;
         const leading = leaders.has(o.id);
         const mine = o.id === highlightId;
 
         return (
           <li
             key={o.id}
-            className={`flex flex-col ${stage ? "gap-3" : "gap-1.5"} ${mine && fresh ? "-mx-2 rounded-control px-2 py-1 -my-1 animate-flash" : ""}`}
+            className={`flex flex-col ${preview ? "min-h-13.5 justify-center" : ""} ${stage ? "gap-3" : "gap-1.5"} ${mine && fresh ? "-mx-2 rounded-control px-2 py-1 -my-1 animate-flash" : ""}`}
           >
             <div
-              className={`flex items-baseline justify-between gap-4 ${stage ? "text-[clamp(1.25rem,2.4vw,2.25rem)] leading-tight" : ""}`}
+              className={`flex items-start justify-between gap-2 ${stage ? "text-[clamp(1.25rem,2.4vw,2.25rem)] leading-tight" : ""}`}
             >
               <span
-                className={`inline-flex items-center gap-2.5 ${leading ? "font-semibold" : ""}`}
+                className={`inline-flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 ${leading ? "font-semibold" : ""}`}
               >
                 {o.icon && (
                   <OptionIcon src={o.icon} size={stage ? "stage" : "default"} />
@@ -76,17 +82,19 @@ export function Distribution({
                 )}
               </span>
               <span
-                className={`shrink-0 font-mono tabular-nums ${stage ? "font-semibold" : "text-sm"}`}
+                className={`flex shrink-0 gap-2 text-right font-mono tabular-nums ${stage ? "font-semibold" : "text-sm"}`}
               >
-                {pct}%
+                <span className="min-w-[4ch]">{!data ? "–" : `${pct}%`}</span>
                 <span
-                  className={`ml-2 text-muted ${stage ? "font-normal" : ""}`}
+                  className={`min-w-[3ch] text-muted ${stage ? "font-normal" : ""}`}
                 >
-                  {count}
-                  <span className="sr-only">
-                    {" "}
-                    {count === 1 ? t.vote : t.votes}
-                  </span>
+                  {!data ? "–" : count}
+                  {data && (
+                    <span className="sr-only">
+                      {" "}
+                      {count === 1 ? t.vote : t.votes}
+                    </span>
+                  )}
                 </span>
               </span>
             </div>
@@ -143,7 +151,7 @@ export function StatusBadge({
 
   if (status === "open") {
     return (
-      <span className="flex items-center gap-2 rounded-pill border border-border px-3 py-1 text-sm">
+      <span className="flex shrink-0 items-center gap-2 rounded-pill border border-border px-3 py-1 text-sm whitespace-nowrap">
         <span
           key={total}
           aria-hidden

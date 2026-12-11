@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ButtonLabel } from "@/components/button-label";
 import { useLocale } from "@/components/locale-provider";
 import { messages } from "@/lib/i18n";
 
@@ -33,7 +34,11 @@ export function CopyLinkButton({
         className="btn-secondary text-sm"
       >
         <span className={copy === "copied" ? "animate-swap" : undefined}>
-          {copy === "copied" ? t.copied : t.copyLink}
+          <ButtonLabel
+            idle={t.copyLink}
+            active={t.copied}
+            pending={copy === "copied"}
+          />
         </span>
       </button>
       <output className="sr-only">

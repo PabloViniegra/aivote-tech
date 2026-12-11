@@ -5,7 +5,7 @@ const BARS = [
   { x: 22, top: 10.5 },
 ] as const;
 
-export function Logo() {
+export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="logo flex items-center gap-2.5 text-[1.0625rem] font-semibold tracking-[-0.02em] [font-stretch:115%]">
       <svg
@@ -40,7 +40,7 @@ export function Logo() {
           strokeDasharray="1"
         />
       </svg>
-      AIVote
+      <span className={compact ? "max-sm:sr-only" : undefined}>AIVote</span>
     </span>
   );
 }

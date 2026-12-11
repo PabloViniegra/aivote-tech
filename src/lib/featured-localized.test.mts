@@ -28,10 +28,7 @@ test("localizeFeaturedPoll upgrades legacy SpaceX option to xAI and translates S
   assert.equal(en.options[3].icon, "/logos/xai.svg");
 
   const es = localizeFeaturedPoll(stored, "es");
-  assert.equal(
-    es.question,
-    "¿Qué empresa crees que está liderando la carrera de la Inteligencia Artificial?",
-  );
+  assert.equal(es.question, "¿Qué empresa crees que va por delante en IA?");
   assert.equal(es.options[3].label, "xAI");
   assert.equal(es.options[3].icon, "/logos/xai.svg");
   assert.equal(es.options[4].label, "Otras");

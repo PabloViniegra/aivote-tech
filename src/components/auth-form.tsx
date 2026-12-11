@@ -160,19 +160,19 @@ export function SignInForm({
           >
             {resetPending ? t.sending : t.forgotPassword}
           </button>
-          {resetNotice && (
-            <p
-              role={resetNotice.ok ? "status" : "alert"}
-              className={`self-stretch text-sm ${resetNotice.ok ? "text-muted" : "text-alert"}`}
-            >
-              {resetNotice.text}
-            </p>
-          )}
         </div>
-        {errors.root?.message && <FormError message={errors.root.message} />}
         <button type="submit" disabled={busy} className="btn-primary mt-2">
           {isSubmitting ? t.signingIn : t.signIn}
         </button>
+        {resetNotice && (
+          <p
+            role={resetNotice.ok ? "status" : "alert"}
+            className={`self-stretch text-sm ${resetNotice.ok ? "text-muted" : "text-alert"}`}
+          >
+            {resetNotice.text}
+          </p>
+        )}
+        {errors.root?.message && <FormError message={errors.root.message} />}
       </form>
 
       <SwitchLink
@@ -304,10 +304,10 @@ export function SignUpForm({ next }: { next?: string }) {
             {...register("password")}
           />
         </fieldset>
-        {errors.root?.message && <FormError message={errors.root.message} />}
         <button type="submit" disabled={busy} className="btn-primary mt-2">
           {isSubmitting ? t.creatingAccount : t.createAccount}
         </button>
+        {errors.root?.message && <FormError message={errors.root.message} />}
         <p className="text-xs text-pretty text-muted">{t.verifyRequirement}</p>
       </form>
 

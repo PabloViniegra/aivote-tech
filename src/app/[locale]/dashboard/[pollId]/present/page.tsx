@@ -49,6 +49,7 @@ async function PresentPoll({
       pollId={poll.id}
       question={poll.question}
       options={poll.options}
+      initialStatus={poll.status}
       shareUrl={pollShareUrl(await requestOrigin(), poll.id)}
     />
   );

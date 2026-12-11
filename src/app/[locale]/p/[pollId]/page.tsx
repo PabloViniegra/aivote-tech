@@ -56,7 +56,11 @@ export default async function PublicPollPage({
 
   return (
     <div className="mx-auto w-full max-w-page">
-      <Suspense fallback={<PollSkeleton label={t.loadingPoll} />}>
+      <Suspense
+        fallback={
+          <output className="block text-sm text-muted">{t.loadingPoll}</output>
+        }
+      >
         <PublicPoll params={params} searchParams={searchParams} />
       </Suspense>
     </div>
@@ -94,7 +98,14 @@ async function PublicPoll({
           {poll.question}
         </h1>
       </header>
-      <Suspense fallback={<OptionsSkeleton count={poll.options.length} />}>
+      <Suspense
+        fallback={
+          <BallotSkeleton
+            count={poll.options.length}
+            status={storedPoll.status}
+          />
+        }
+      >
         <PollBallot
           pollId={poll.id}
           options={poll.options}
@@ -142,15 +153,30 @@ async function PollBallot({
   );
 }
 
-function PollSkeleton({ label }: { label: string }) {
+function BallotSkeleton({
+  count,
+  status,
+}: {
+  count: number;
+  status: Aggregate["status"];
+}) {
   return (
-    <div aria-busy className="flex flex-col gap-10">
-      <span className="sr-only">{label}</span>
-      <div className="flex flex-col gap-3">
-        <div className="h-4 w-40 rounded-control bg-track motion-safe:animate-pulse" />
-        <div className="h-9 w-3/4 rounded-control bg-track motion-safe:animate-pulse sm:h-10" />
+    <div aria-hidden className="flex flex-col gap-10">
+      {status === "open" && (
+        <div className="flex flex-col gap-5">
+          <OptionsSkeleton count={count} />
+          <div className="h-10 w-40 rounded-pill bg-track pointer-coarse:h-11" />
+          <div className="h-5 w-3/4 rounded-bar bg-track" />
+        </div>
+      )}
+      <div className="flex flex-col gap-5">
+        <div className="h-15 border-b border-border" />
+        {status === "closed" ? (
+          <OptionsSkeleton count={count} rowClassName="h-11" />
+        ) : (
+          <div className="h-5 w-24 rounded-bar bg-track" />
+        )}
       </div>
-      <OptionsSkeleton count={3} />
     </div>
   );
 }

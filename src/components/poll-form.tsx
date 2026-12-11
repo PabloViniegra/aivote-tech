@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { createPoll, updatePoll } from "@/app/actions/polls";
+import { ButtonLabel } from "@/components/button-label";
 import { FormError } from "@/components/form-error";
 import { useLocale } from "@/components/locale-provider";
 import { LETTERS } from "@/components/option-letters";
@@ -163,9 +164,9 @@ export function PollForm({ pollId, initial }: PollFormProps) {
           aria-describedby="question-hint"
           className="field resize-none text-lg"
         />
-        <p id="question-hint" className="flex gap-4 text-xs text-muted">
+        <p id="question-hint" className="flex min-h-8 gap-4 text-xs text-muted">
           {questionError && <span className="text-alert">{questionError}</span>}
-          <span className="ms-auto font-mono tabular-nums">
+          <span className="ms-auto min-w-[7ch] text-right font-mono tabular-nums">
             {questionLength}/{MAX_QUESTION}
           </span>
         </p>
@@ -241,20 +242,24 @@ export function PollForm({ pollId, initial }: PollFormProps) {
             {t.addOption}
           </button>
         )}
-        {optionsError && (
-          <p id="options-error" role="alert" className="text-sm text-alert">
-            {optionsError}
-          </p>
-        )}
+        <div className="min-h-5">
+          {optionsError && (
+            <p id="options-error" role="alert" className="text-sm text-alert">
+              {optionsError}
+            </p>
+          )}
+        </div>
       </fieldset>
-
-      {serverError && <FormError message={serverError} />}
 
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-6">
         {pollId ? (
           <>
             <button type="submit" disabled={pending} className="btn-primary">
-              {pending ? t.saving : t.saveChanges}
+              <ButtonLabel
+                idle={t.saveChanges}
+                active={t.saving}
+                pending={pending}
+              />
             </button>
             <Link
               href={localizedPath(locale, `/dashboard/${pollId}`)}
@@ -272,14 +277,23 @@ export function PollForm({ pollId, initial }: PollFormProps) {
               disabled={pending}
               className="btn-primary"
             >
-              {pending && publishing ? t.publishing : t.createAndPublish}
+              <ButtonLabel
+                idle={t.createAndPublish}
+                active={t.publishing}
+                pending={pending && publishing}
+              />
             </button>
             <button type="submit" disabled={pending} className="btn-secondary">
-              {pending && !publishing ? t.creating : t.saveAsDraft}
+              <ButtonLabel
+                idle={t.saveAsDraft}
+                active={t.creating}
+                pending={pending && !publishing}
+              />
             </button>
           </>
         )}
       </div>
+      {serverError && <FormError message={serverError} />}
     </form>
   );
 }

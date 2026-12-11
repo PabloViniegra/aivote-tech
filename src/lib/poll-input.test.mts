@@ -35,7 +35,7 @@ test("a draft rejects blank and oversized questions", () => {
     assert.deepEqual(parsePollDraft(draftForm(question, "Yes", "No")), {
       ok: false,
       field: "question",
-      message: "Question must be 1–200 characters.",
+      message: "Enter a question with 1 to 200 characters.",
     });
   }
 });

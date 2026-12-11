@@ -20,13 +20,11 @@ const spanish = new Map(
       ],
     },
     "ai-leading-company": {
-      question:
-        "¿Qué empresa crees que está liderando la carrera de la Inteligencia Artificial?",
+      question: "¿Qué empresa crees que va por delante en IA?",
       options: ["OpenAI", "Anthropic", "Google", "xAI", "Otras"],
     },
     "ai-main-task": {
-      question:
-        "¿Para qué usas principalmente la IA en tu trabajo de desarrollo?",
+      question: "¿Para qué usas más la IA al programar?",
       options: [
         "Escribir código nuevo",
         "Depurar",
@@ -46,7 +44,7 @@ const spanish = new Map(
     },
     "ai-agent-changes": {
       question:
-        "¿Dejas que los agentes de IA modifiquen varios archivos de tu código?",
+        "¿Dejas que los agentes de IA cambien varios archivos de tu código?",
       options: [
         "Sí, habitualmente",
         "De vez en cuando",

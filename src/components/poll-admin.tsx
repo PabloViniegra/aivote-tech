@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { closePoll, deletePoll, publishPoll } from "@/app/actions/polls";
+import { ButtonLabel } from "@/components/button-label";
 import { CopyLinkButton } from "@/components/copy-link-button";
 import { useLocale } from "@/components/locale-provider";
 import { OptionIcon } from "@/components/option-icon";
@@ -15,7 +16,7 @@ import {
   TotalAnnouncer,
 } from "@/components/results";
 import { localizedPath, messages } from "@/lib/i18n";
-import type { ActionState, PollOption } from "@/lib/types";
+import type { ActionState, PollOption, PollStatus } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
 
 type Confirmable = "close" | "delete";
@@ -27,10 +28,12 @@ export function PollAdmin({
   pollId,
   options,
   shareUrl,
+  initialStatus,
 }: {
   pollId: string;
   options: PollOption[];
   shareUrl: string;
+  initialStatus: PollStatus;
 }) {
   const locale = useLocale();
   const t = messages(locale);
@@ -59,16 +62,6 @@ export function PollAdmin({
       setResult(await fn(pollId, locale));
     });
 
-  if (agg.kind === "loading") {
-    return (
-      <div aria-busy className="flex flex-col gap-6">
-        <span className="sr-only">{t.loadingLive}</span>
-        <div className="h-24 rounded-control bg-track motion-safe:animate-pulse" />
-        <div className="h-48 rounded-control bg-track motion-safe:animate-pulse" />
-      </div>
-    );
-  }
-
   if (agg.kind === "error") {
     return (
       <p
@@ -80,13 +73,15 @@ export function PollAdmin({
     );
   }
 
-  const status = agg.kind === "missing" ? "draft" : agg.data.status;
   const data = agg.kind === "ready" ? agg.data : null;
+
+  const status =
+    data?.status ?? (agg.kind === "missing" ? "draft" : initialStatus);
 
   const leaders = data ? leadingOptions(options, data) : [];
 
   return (
-    <div className="flex flex-col gap-10">
+    <div aria-busy={agg.kind === "loading"} className="flex flex-col gap-10">
       <div className="flex flex-col gap-4 rounded-control border border-border p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <StatusBadge status={status} total={data?.total} />
@@ -103,7 +98,11 @@ export function PollAdmin({
             onClick={() => run(publishPoll)}
             className="btn-primary shrink-0"
           >
-            {pending && running === publishPoll ? t.publishing : t.publish}
+            <ButtonLabel
+              idle={t.publish}
+              active={t.publishing}
+              pending={pending && running === publishPoll}
+            />
           </button>
         )}
         {status === "open" && confirming !== "close" && (
@@ -186,7 +185,7 @@ export function PollAdmin({
             <Timeline hourly={data.hourly} />
           </section>
         </>
-      ) : (
+      ) : status === "draft" ? (
         <section aria-labelledby="opts" className="flex flex-col gap-4">
           <h2 id="opts" className="text-lg font-semibold">
             {t.options}
@@ -203,6 +202,19 @@ export function PollAdmin({
             ))}
           </ol>
         </section>
+      ) : (
+        <div className="flex flex-col gap-10">
+          <span className="sr-only">{t.loadingLive}</span>
+          <div className="h-28 rounded-control bg-track motion-safe:animate-pulse" />
+          <div className="flex flex-col gap-4" aria-hidden>
+            {options.map((option) => (
+              <div
+                key={option.id}
+                className="h-9 rounded-control bg-track motion-safe:animate-pulse"
+              />
+            ))}
+          </div>
+        </div>
       )}
 
       <div className="flex flex-col gap-4 border-t border-border pt-6">

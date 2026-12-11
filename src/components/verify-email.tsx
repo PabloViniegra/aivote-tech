@@ -4,6 +4,7 @@ import { FirebaseError } from "firebase/app";
 import { signOut, type User } from "firebase/auth";
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { ButtonLabel } from "@/components/button-label";
 import { useLocale } from "@/components/locale-provider";
 import { getClientAuth } from "@/lib/firebase/auth";
 import {
@@ -142,7 +143,11 @@ function VerifyEmail({
           onClick={confirm}
           className="btn-primary"
         >
-          {pending ? t.checking : t.confirmed}
+          <ButtonLabel
+            idle={t.confirmed}
+            active={t.checking}
+            pending={pending}
+          />
         </button>
         <button
           type="button"

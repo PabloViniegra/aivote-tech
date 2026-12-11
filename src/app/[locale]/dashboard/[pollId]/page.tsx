@@ -61,6 +61,7 @@ async function ManagePoll({
       <PollAdmin
         pollId={poll.id}
         options={poll.options}
+        initialStatus={poll.status}
         shareUrl={pollShareUrl(await requestOrigin(), poll.id)}
       />
     </section>

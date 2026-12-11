@@ -56,11 +56,13 @@ export function Field({
         )}
       </div>
       {hint && <div className="text-xs">{hint}</div>}
-      {error && (
-        <p id={errorId} className="text-alert">
-          {error}
-        </p>
-      )}
+      <div className="min-h-5">
+        {error && (
+          <p id={errorId} className="text-alert">
+            {error}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

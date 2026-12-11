@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { ButtonLabel } from "@/components/button-label";
 import { useLocale } from "@/components/locale-provider";
 import type { Notice } from "@/lib/firebase/auth-helpers";
 import { messages } from "@/lib/i18n";
@@ -27,7 +28,11 @@ export function PasswordResetButton({ email }: { email: string }) {
         disabled={pending}
         className="btn-secondary text-sm"
       >
-        {pending ? t.sending : t.changePassword}
+        <ButtonLabel
+          idle={t.changePassword}
+          active={t.sending}
+          pending={pending}
+        />
       </button>
       <output className="text-sm text-pretty">
         {notice?.ok && notice.text}

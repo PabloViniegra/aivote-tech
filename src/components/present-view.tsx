@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { closePoll, publishPoll } from "@/app/actions/polls";
+import { ButtonLabel } from "@/components/button-label";
 import { useLocale } from "@/components/locale-provider";
 import { OptionIcon } from "@/components/option-icon";
 import { LETTERS } from "@/components/option-letters";
@@ -14,10 +15,8 @@ import {
   TotalAnnouncer,
 } from "@/components/results";
 import { localizedPath, messages } from "@/lib/i18n";
-import type { ActionState, Aggregate, PollOption } from "@/lib/types";
+import type { ActionState, PollOption, PollStatus } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
-
-const EMPTY: Aggregate = { status: "open", total: 0, counts: {}, hourly: {} };
 
 const focusOnMount = (el: HTMLElement | null) => el?.focus();
 
@@ -26,11 +25,13 @@ export function PresentView({
   question,
   options,
   shareUrl,
+  initialStatus,
 }: {
   pollId: string;
   question: string;
   options: PollOption[];
   shareUrl: string;
+  initialStatus: PollStatus;
 }) {
   const locale = useLocale();
   const t = messages(locale);
@@ -96,14 +97,18 @@ export function PresentView({
   }, []);
 
   const data = agg.kind === "ready" ? agg.data : null;
-  const status = data?.status ?? (agg.kind === "missing" ? "draft" : null);
+
+  const status =
+    data?.status ?? (agg.kind === "missing" ? "draft" : initialStatus);
+
   const closed = status === "closed";
+  const liveError = agg.kind === "error";
 
   return (
     <div className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-background">
-      <div className="flex items-center justify-between gap-4 border-b border-border px-[4vw] py-4">
+      <div className="grid gap-3 border-b border-border px-[4vw] py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <div className="flex items-center gap-4">
-          {status && <StatusBadge status={status} total={data?.total} />}
+          <StatusBadge status={status} total={data?.total} />
           {data && (
             <p className="font-mono text-lg tabular-nums">
               {data.total} {data.total === 1 ? t.vote : t.votes}
@@ -111,7 +116,7 @@ export function PresentView({
           )}
           {data && <TotalAnnouncer total={data.total} />}
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           {result && !result.ok && (
             <p role="alert" className="text-sm text-alert">
               {result.message}
@@ -120,11 +125,15 @@ export function PresentView({
           {status === "draft" && (
             <button
               type="button"
-              disabled={pending}
+              disabled={pending || liveError}
               onClick={() => run(publishPoll)}
               className="btn-primary text-sm"
             >
-              {pending ? t.publishing : t.publish}
+              <ButtonLabel
+                idle={t.publish}
+                active={t.publishing}
+                pending={pending}
+              />
             </button>
           )}
           {status === "open" &&
@@ -144,17 +153,22 @@ export function PresentView({
                 </button>
                 <button
                   type="button"
-                  disabled={pending}
+                  disabled={pending || liveError}
                   onClick={() => run(closePoll)}
                   className="btn-primary text-sm"
                 >
-                  {pending ? t.closing : t.confirmCloseAction}
+                  <ButtonLabel
+                    idle={t.confirmCloseAction}
+                    active={t.closing}
+                    pending={pending}
+                  />
                 </button>
               </>
             ) : (
               <button
                 ref={closeTriggerRef}
                 type="button"
+                disabled={pending || liveError}
                 onClick={() => setConfirming(true)}
                 className="btn-secondary text-sm"
               >
@@ -168,14 +182,16 @@ export function PresentView({
         </div>
       </div>
 
-      <div className="grid flex-1 items-center gap-12 px-[4vw] py-[5vh] lg:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="flex flex-col gap-[5vh]">
+      <div
+        className={`grid flex-1 items-center gap-12 px-[4vw] py-[5svh] ${closed ? "" : "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"}`}
+      >
+        <div className="flex min-w-0 flex-col gap-[5svh]">
           {closed && <span className="eyebrow">{t.finalResults}</span>}
           <h1 className="text-[clamp(2rem,4.4vw,4.5rem)] leading-[1.05] font-semibold tracking-tight text-balance">
             {question}
           </h1>
-          {data || agg.kind === "loading" ? (
-            <Distribution options={options} data={data ?? EMPTY} size="stage" />
+          {data || (agg.kind === "loading" && status !== "draft") ? (
+            <Distribution options={options} data={data} size="stage" />
           ) : (
             <ol className="flex flex-col gap-3 text-[clamp(1.25rem,2.4vw,2.25rem)]">
               {options.map((o, i) => (
@@ -192,10 +208,10 @@ export function PresentView({
               ))}
             </ol>
           )}
-          {agg.kind === "missing" && (
+          {status === "draft" && !liveError && (
             <p className="text-lg text-muted">{t.waitingToOpen}</p>
           )}
-          {agg.kind === "error" && (
+          {liveError && (
             <p role="alert" className="text-lg text-alert">
               {t.liveError}
             </p>
@@ -203,16 +219,16 @@ export function PresentView({
         </div>
 
         {!closed && (
-          <aside className="flex flex-col items-center gap-4 text-center">
+          <aside className="flex min-w-0 flex-col items-center gap-4 text-center">
             <QrCode
               value={shareUrl}
               label={`${t.scanToVote}: ${shareUrl}`}
-              className="size-[min(36vh,22rem)]"
+              className="h-auto w-[min(36svh,22rem)] max-w-full"
             />
             <p className="text-xl font-semibold">{t.scanToVote}</p>
             <p className="text-muted">
               {t.orVisit}{" "}
-              <span className="font-mono text-foreground">
+              <span className="font-mono wrap-anywhere text-foreground">
                 {shareUrl.replace(/^https?:\/\//, "")}
               </span>
             </p>

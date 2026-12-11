@@ -50,13 +50,13 @@ export default async function Home() {
           }),
         }}
       />
-      <section className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-        <div className="flex flex-col gap-6">
-          <h1
-            className={`text-4xl leading-[1.05] font-semibold tracking-tight text-balance ${locale === "es" ? "sm:text-5xl" : "sm:text-6xl"}`}
-          >
+      <section className="grid items-start gap-10 lg:grid-cols-2 lg:gap-12">
+        <div className="flex min-w-0 flex-col gap-6 lg:pt-8">
+          <h1 className="text-[clamp(2.4rem,5.25vw,3.75rem)] leading-[1.04] font-bold tracking-[-0.035em] text-balance">
             <span className="block">{t.askRoom}</span>
-            <span className="block font-normal">{t.watchAnswer}</span>
+            <span className="block font-medium text-muted">
+              {t.watchAnswer}
+            </span>
           </h1>
           <p className="max-w-lg text-lg text-pretty text-muted">
             {t.homeIntro}
@@ -70,16 +70,15 @@ export default async function Home() {
                 {t.answerFeatured}
               </a>
             </div>
-            <div className="min-h-5">
-              <Suspense fallback={<CreateHint locale={locale} />}>
-                <SessionCreateHint locale={locale} />
-              </Suspense>
-            </div>
+            <Suspense fallback={<CreateHint locale={locale} />}>
+              <SessionCreateHint locale={locale} />
+            </Suspense>
           </div>
         </div>
         <Suspense
           fallback={
             <LivePreviewSkeleton
+              pollId={spotlight.id}
               question={spotlight.question}
               optionCount={spotlight.options.length}
             />
@@ -101,11 +100,7 @@ export default async function Home() {
           >
             {t.featuredTitle}
           </h2>
-          <Suspense
-            fallback={<FeaturedIntroText signedIn={false} locale={locale} />}
-          >
-            <FeaturedIntro locale={locale} />
-          </Suspense>
+          <p className="text-pretty text-muted">{t.featuredIntro}</p>
         </div>
         <Suspense fallback={<FeaturedRows polls={rest} votes={new Map()} />}>
           <FeaturedList polls={rest} />
@@ -155,16 +150,24 @@ export default async function Home() {
   );
 }
 
-function CreateHint({ locale }: { locale: Locale }) {
+function CreateHint({
+  locale,
+  hidden = false,
+}: {
+  locale: Locale;
+  hidden?: boolean;
+}) {
   return (
-    <p className="text-sm text-muted">{messages(locale).createPollHint}</p>
+    <p className={`text-sm text-muted ${hidden ? "invisible" : ""}`}>
+      {messages(locale).createPollHint}
+    </p>
   );
 }
 
 async function SessionCreateHint({ locale }: { locale: Locale }) {
   const user = await getSessionUser();
 
-  return user ? null : <CreateHint locale={locale} />;
+  return <CreateHint locale={locale} hidden={user !== null} />;
 }
 
 async function SpotlightPreview({ poll }: { poll: FeaturedPoll }) {
@@ -182,28 +185,6 @@ async function SpotlightPreview({ poll }: { poll: FeaturedPoll }) {
       votedOptionId={votes.get(poll.id) ?? null}
     />
   );
-}
-
-function FeaturedIntroText({
-  signedIn,
-  locale,
-}: {
-  signedIn: boolean;
-  locale: Locale;
-}) {
-  const t = messages(locale);
-
-  return (
-    <p className="text-pretty text-muted">
-      {signedIn ? t.featuredIntroSignedIn : t.featuredIntro}
-    </p>
-  );
-}
-
-async function FeaturedIntro({ locale }: { locale: Locale }) {
-  const user = await getSessionUser();
-
-  return <FeaturedIntroText signedIn={user !== null} locale={locale} />;
 }
 
 async function FeaturedList({ polls }: { polls: FeaturedPoll[] }) {

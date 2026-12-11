@@ -21,7 +21,7 @@ export default async function RegisterPage({
 
   return (
     <AuthShell title={t.createYourAccount} description={t.signUpDescription}>
-      <Suspense fallback={<FormSkeleton label={t.loadingForm} />}>
+      <Suspense fallback={<FormSkeleton label={t.loadingForm} registration />}>
         <RegisterForm searchParams={searchParams} />
       </Suspense>
     </AuthShell>

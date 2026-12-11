@@ -21,6 +21,8 @@ export function QrCode({
   return (
     <svg
       viewBox={`0 0 ${size} ${size}`}
+      width={size}
+      height={size}
       role="img"
       aria-label={label}
       className={`rounded-control bg-white [shape-rendering:crispEdges] ${className ?? ""}`}

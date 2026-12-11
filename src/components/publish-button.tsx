@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { publishPoll } from "@/app/actions/polls";
+import { ButtonLabel } from "@/components/button-label";
 import { useLocale } from "@/components/locale-provider";
 import { messages } from "@/lib/i18n";
 
@@ -41,7 +42,7 @@ export function PublishButton({
         }
         className="btn-secondary text-sm"
       >
-        {pending ? t.publishing : t.publish}
+        <ButtonLabel idle={t.publish} active={t.publishing} pending={pending} />
       </button>
     </>
   );

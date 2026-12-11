@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { saveLanguage } from "@/app/actions/profile";
+import { ButtonLabel } from "@/components/button-label";
 import { useLocale } from "@/components/locale-provider";
 import { LANGUAGE_NAMES, LOCALES, type Locale, messages } from "@/lib/i18n";
 
@@ -125,7 +126,7 @@ export function LanguageForm({
           className="btn-primary"
           disabled={pending || selected === savedLocale}
         >
-          {pending ? t.saving : t.save}
+          <ButtonLabel idle={t.save} active={t.saving} pending={pending} />
         </button>
         <output className="text-sm">{status?.ok && status.text}</output>
         {status?.ok === false && (

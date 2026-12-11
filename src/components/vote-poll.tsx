@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { vote } from "@/app/actions/polls";
+import { ButtonLabel } from "@/components/button-label";
 import { useLocale } from "@/components/locale-provider";
 import { OptionIcon } from "@/components/option-icon";
 import { LETTERS } from "@/components/option-letters";
@@ -215,7 +216,11 @@ export function VotePoll({
               disabled={pending || !selected}
               className="btn-primary px-6"
             >
-              {pending ? t.sending : guest ? t.signInToSubmit : t.submitVote}
+              <ButtonLabel
+                idle={guest ? t.signInToSubmit : t.submitVote}
+                active={t.sending}
+                pending={pending}
+              />
             </button>
             {state && !state.ok && (
               <p role="alert" className="text-sm text-alert">
@@ -275,46 +280,43 @@ export function VotePoll({
         aria-labelledby="results"
         className="flex scroll-mt-24 flex-col gap-5"
       >
-        {data ? (
-          <>
-            <div className="flex items-end justify-between gap-4 border-b border-border pb-3">
-              <div className="flex flex-col gap-1">
-                <span className="eyebrow">{t.results}</span>
-                <h2 id="results" className="text-lg font-semibold">
-                  <span className="tabular-nums">{data.total}</span>{" "}
-                  {data.total === 1 ? t.vote : t.votes}
-                </h2>
-              </div>
-              <StatusBadge status={data.status} total={data.total} />
-            </div>
-            {voted || data.status === "closed" ? (
-              <Distribution
-                options={options}
-                data={data}
-                highlightId={votedId}
-                fresh={state?.ok === true}
-              />
-            ) : (
-              <details>
-                <summary className="cursor-pointer text-sm text-muted hover:text-foreground pointer-coarse:py-2">
-                  {t.showResults}
-                </summary>
-                <div className="mt-4">
-                  <Distribution options={options} data={data} />
-                </div>
-              </details>
-            )}
-            <TotalAnnouncer total={data.total} />
-          </>
-        ) : (
-          <div aria-busy className="flex flex-col gap-5">
+        <div className="flex items-end justify-between gap-4 border-b border-border pb-3">
+          <div className="flex flex-col gap-1">
             <h2 id="results" className="eyebrow">
               {t.results}
             </h2>
-            <span className="sr-only">{t.loadingPoll}</span>
-            <div className="h-5 w-24 rounded-control bg-track motion-safe:animate-pulse" />
+            <p className="min-h-7 text-lg font-semibold tabular-nums">
+              {data && `${data.total} ${data.total === 1 ? t.vote : t.votes}`}
+            </p>
+          </div>
+          <StatusBadge status={status} total={data?.total} />
+        </div>
+        {voted || status === "closed" ? (
+          <Distribution
+            options={options}
+            data={data}
+            highlightId={votedId}
+            fresh={state?.ok === true}
+          />
+        ) : data ? (
+          <details>
+            <summary className="cursor-pointer text-sm text-muted hover:text-foreground pointer-coarse:py-2">
+              {t.showResults}
+            </summary>
+            <div className="mt-4">
+              <Distribution options={options} data={data} />
+            </div>
+          </details>
+        ) : (
+          <div
+            aria-busy
+            className="flex items-center text-sm pointer-coarse:py-2"
+          >
+            <span className="sr-only">{t.loadingLive}</span>
+            <div className="my-1 h-3 w-24 rounded-control bg-track motion-safe:animate-pulse" />
           </div>
         )}
+        {data && <TotalAnnouncer total={data.total} />}
       </section>
     </div>
   );
