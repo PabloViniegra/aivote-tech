@@ -103,6 +103,16 @@ components:
     textColor: "{colors.carbon-ink}"
     typography: "{typography.label}"
     padding: "16px 24px"
+  nav-link:
+    backgroundColor: "transparent"
+    textColor: "{colors.slate-muted}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "6px 8px"
+  nav-link-current:
+    textColor: "{colors.carbon-ink}"
+    borderColor: "{colors.carbon-ink}"
+    rounded: "{rounded.bar}"
   option-row:
     backgroundColor: "transparent"
     textColor: "{colors.carbon-ink}"
@@ -140,5 +150,6 @@ Do:
 - Do reserve `hero-display` (60px from `sm`, `display` below it) for the landing headline; every other page title uses `display`.
 - Do use the neutral `surface` token (`#fafafa` / `#111113`) for flat callout panels, and the mono uppercase `eyebrow` utility for section labels.
 - Do use the shared `btn-primary`, `btn-secondary` and `field` utilities from `globals.css` for buttons and inputs.
+- Do use the `nav-link` utility for header text links: muted until hovered or current, with the current page marked by a 2px ink tally stroke (25% opacity preview on hover) instead of a filled pill.
 - Do provide an accessible tabular fallback (`<details>` table) alongside visual timeline charts.
 Full: .impeccable/design-full.md (read a section when you need its detail)

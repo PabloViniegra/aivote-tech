@@ -24,7 +24,7 @@ export function NavLink({
     <Link
       href={href}
       aria-current={current ? "page" : undefined}
-      className={`${className} ${current ? "bg-track" : ""}`}
+      className={className}
     >
       {children}
     </Link>

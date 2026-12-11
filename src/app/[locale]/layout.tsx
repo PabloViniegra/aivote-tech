@@ -66,7 +66,7 @@ export default async function RootLayout({
             {t.skip}
           </a>
           <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur-sm">
-            <div className="mx-auto grid min-h-14 w-full max-w-wide grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-2 px-4 py-2 max-[24rem]:grid-cols-1 sm:gap-x-4 sm:px-6">
+            <div className="mx-auto grid min-h-14 w-full max-w-wide grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-2 px-6 py-2 max-[24rem]:grid-cols-1 sm:gap-x-4">
               <Link href={localizedPath(locale, "/")} aria-label={t.home}>
                 <Logo compact />
               </Link>

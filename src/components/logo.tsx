@@ -7,7 +7,7 @@ const BARS = [
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="logo flex items-center gap-2.5 text-[1.0625rem] font-semibold tracking-[-0.02em] [font-stretch:115%]">
+    <span className="logo flex items-center gap-2.5 text-[1.0625rem] font-bold tracking-[-0.02em] [font-stretch:115%]">
       <svg
         viewBox="0 0 32 32"
         aria-hidden="true"

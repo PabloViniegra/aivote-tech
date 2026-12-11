@@ -16,7 +16,7 @@ export async function SessionNav({ locale }: { locale: Locale }) {
         <NavLink
           href={localizedPath(locale, "/login")}
           hideWhenCurrent
-          className="inline-flex items-center rounded-pill px-3 py-1.5 hover:bg-track pointer-coarse:min-h-11"
+          className="nav-link"
         >
           {t.signIn}
         </NavLink>
@@ -36,20 +36,14 @@ export async function SessionNav({ locale }: { locale: Locale }) {
       aria-label={t.account}
       className="flex flex-wrap items-center gap-2 text-sm"
     >
-      <NavLink
-        href={localizedPath(locale, "/dashboard")}
-        className="inline-flex items-center rounded-pill px-3 py-1.5 hover:bg-track pointer-coarse:min-h-11"
-      >
+      <NavLink href={localizedPath(locale, "/dashboard")} className="nav-link">
         {t.myPolls}
       </NavLink>
-      <NavLink
-        href={localizedPath(locale, "/profile")}
-        className="inline-flex items-center rounded-pill px-3 py-1.5 hover:bg-track pointer-coarse:min-h-11"
-      >
+      <NavLink href={localizedPath(locale, "/profile")} className="nav-link">
         {t.profile}
       </NavLink>
       <form action={signOut.bind(null, locale)}>
-        <button type="submit" className="btn-secondary py-1.5">
+        <button type="submit" className="btn-secondary py-1.5 max-sm:px-3">
           {t.signOut}
         </button>
       </form>
