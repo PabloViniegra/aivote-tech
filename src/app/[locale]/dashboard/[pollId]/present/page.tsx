@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PresentView } from "@/components/present-view";
+import { localizeFeaturedPoll } from "@/lib/featured-localized";
 import { loginPath, messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { pollShareUrl, requestOrigin } from "@/lib/origin";
@@ -33,9 +34,10 @@ async function PresentPoll({
   const user = await getSessionUser();
 
   if (!user) redirect(loginPath(locale, `/dashboard/${pollId}/present`));
-  const poll = await readPoll(pollId);
+  const stored = await readPoll(pollId);
 
-  if (!poll || poll.ownerId !== user.uid) notFound();
+  if (!stored || stored.ownerId !== user.uid) notFound();
+  const poll = localizeFeaturedPoll(stored, locale);
 
   return (
     <PresentView

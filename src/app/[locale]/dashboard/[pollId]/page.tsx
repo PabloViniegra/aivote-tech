@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PollAdmin } from "@/components/poll-admin";
+import { localizeFeaturedPoll } from "@/lib/featured-localized";
 import { localizedPath, loginPath, messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { pollShareUrl, requestOrigin } from "@/lib/origin";
@@ -39,9 +40,10 @@ async function ManagePoll({
   const user = await getSessionUser();
 
   if (!user) redirect(loginPath(locale, `/dashboard/${pollId}`));
-  const poll = await readPoll(pollId);
+  const stored = await readPoll(pollId);
 
-  if (!poll || poll.ownerId !== user.uid) notFound();
+  if (!stored || stored.ownerId !== user.uid) notFound();
+  const poll = localizeFeaturedPoll(stored, locale);
 
   return (
     <section className="flex flex-col gap-8">
