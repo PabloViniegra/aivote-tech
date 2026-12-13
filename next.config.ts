@@ -12,7 +12,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firestore.googleapis.com",
+  `connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firestore.googleapis.com${isDev && process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID === "demo-aivote" ? " http://127.0.0.1:9099 http://127.0.0.1:8080" : ""}`,
   `frame-src https://${authDomain} https://accounts.google.com`,
   "object-src 'none'",
   "base-uri 'self'",

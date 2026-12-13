@@ -143,12 +143,19 @@ Defined in [package.json](package.json):
 | `pnpm start` | Serve the production build |
 | `pnpm lint` | Run Biome and Oxlint (`anti-slop`) checks (`biome check && oxlint`) |
 | `pnpm test` | Run unit tests with Node.js 24 (no Firebase setup required) |
+| `pnpm test:e2e` | Run Playwright integration and Chromium tests with local Firebase emulators |
 | `pnpm format` | Format files in place with Biome (`biome format --write`) |
 | `pnpm seed` | Seed featured AI-usage polls in Firestore (idempotent) |
 
+### Local integration and browser tests
+
+Use Java 21+ on `PATH` and the Firebase CLI (`firebase`). Run `pnpm --dir functions install --frozen-lockfile` and `pnpm exec playwright install chromium` once. Stop any running Next.js dev server for this checkout before running `pnpm test:e2e`.
+
+The command builds the vote counter, starts Auth, Firestore and Functions for `demo-aivote`, and runs Next.js on `127.0.0.1:3100`. Playwright creates disposable accounts and polls. The rules test deliberately attempts a forbidden write, so a Firestore permission error in the log is expected.
+
 ## Deployment
 
-Production runs on **Firebase App Hosting** (configured in [apphosting.yaml](apphosting.yaml)) and deploys automatically on pushes to `main` via [.github/workflows/ci.yml](.github/workflows/ci.yml) after `pnpm lint`, `pnpm test`, and `pnpm build` pass.
+Production runs on **Firebase App Hosting** (configured in [apphosting.yaml](apphosting.yaml)) and deploys automatically on pushes to `main` via [.github/workflows/ci.yml](.github/workflows/ci.yml) after `pnpm lint`, `pnpm test`, `pnpm build`, and `pnpm test:e2e` pass. Pull requests targeting `main` run the same checks. When Playwright fails, GitHub Actions retains available test results for seven days.
 
 CI and `make deploy` ship Firestore rules and the `countVote` Cloud Function before App Hosting: the function only counts responses marked `counted: false`, so it must be live before the app that writes them.
 
