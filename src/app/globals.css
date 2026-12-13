@@ -62,9 +62,54 @@ html {
 }
 
 body {
+  isolation: isolate;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+@media screen and (forced-colors: none) {
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+    width: clamp(12rem, 24vw, 20rem);
+    aspect-ratio: 1;
+    background: var(--foreground);
+    mask: url("/tallies.svg") center / contain no-repeat;
+    opacity: 0.18;
+  }
+
+  body::before {
+    top: 3.5rem;
+    right: 0;
+  }
+
+  body::after {
+    bottom: 0;
+    left: 0;
+    rotate: 180deg;
+  }
+
+  @media (max-width: 68rem) {
+    body::before,
+    body::after {
+      opacity: 0.12;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    body::before,
+    body::after {
+      animation: fade 240ms var(--ease-out) backwards;
+    }
+
+    body::after {
+      animation-delay: 80ms;
+    }
+  }
 }
 
 :where(h1, h2) {

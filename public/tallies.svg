@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <defs>
+    <linearGradient id="fade" x1="100%" y1="0%" x2="50%" y2="50%">
+      <stop stop-opacity=".95"/>
+      <stop offset="1" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="tallies" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M14 16v12M18 12.5V28M22 11.5V28M26 14.5V28M10.5 24.5l19-8.5"
+        stroke="white" stroke-width="2" stroke-linecap="round"/>
+    </pattern>
+    <mask id="marks">
+      <rect width="320" height="320" fill="url(#tallies)"/>
+    </mask>
+  </defs>
+  <rect width="320" height="320" fill="url(#fade)" mask="url(#marks)"/>
+</svg>
