@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { OptionIcon } from "@/components/option-icon";
-import { messages } from "@/lib/i18n";
+import { formatNumber, messages } from "@/lib/i18n";
 import type { Aggregate, PollOption, PollStatus } from "@/lib/types";
 
 const MAX_HOURS = 48;
@@ -74,7 +74,7 @@ export function Distribution({
                 {o.icon && (
                   <OptionIcon src={o.icon} size={stage ? "stage" : "default"} />
                 )}
-                <span>{o.label}</span>
+                <span className="min-w-0 wrap-break-word">{o.label}</span>
                 {mine && (
                   <span className="shrink-0 whitespace-nowrap rounded-pill border border-signal px-2 py-0.5 align-middle text-xs font-normal text-signal">
                     {t.yourVote}
@@ -88,7 +88,7 @@ export function Distribution({
                 <span
                   className={`min-w-[3ch] text-muted ${stage ? "font-normal" : ""}`}
                 >
-                  {!data ? "–" : count}
+                  {!data ? "–" : formatNumber(locale, count)}
                   {data && (
                     <span className="sr-only">
                       {" "}
@@ -114,7 +114,8 @@ export function Distribution({
 }
 
 export function TotalAnnouncer({ total }: { total: number }) {
-  const t = messages(useLocale());
+  const locale = useLocale();
+  const t = messages(locale);
   const [announced, setAnnounced] = useState(total);
   const latest = useRef(total);
   const stale = total !== announced;
@@ -134,7 +135,7 @@ export function TotalAnnouncer({ total }: { total: number }) {
 
   return (
     <output aria-live="polite" className="sr-only">
-      {announced} {announced === 1 ? t.vote : t.votes}
+      {formatNumber(locale, announced)} {announced === 1 ? t.vote : t.votes}
     </output>
   );
 }
@@ -212,11 +213,12 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
   return (
     <figure>
       <figcaption className="mb-3 font-mono text-xs text-muted">
-        {t.votesPerHour} ({t.peak} {max})
+        {t.votesPerHour} ({t.peak} {formatNumber(locale, max)})
         {start > keyToMs(keys[0]) ? `, ${t.last} ${MAX_HOURS} h` : ""}
       </figcaption>
       <p aria-hidden className="mb-2 font-mono text-sm tabular-nums">
-        {active.label}: {active.count} {active.count === 1 ? t.vote : t.votes}
+        {active.label}: {formatNumber(locale, active.count)}{" "}
+        {active.count === 1 ? t.vote : t.votes}
       </p>
       <div
         className="flex h-40 touch-pan-y items-end gap-0.5 border-b border-border"
@@ -296,7 +298,7 @@ export function Timeline({ hourly }: { hourly: Aggregate["hourly"] }) {
                       {b.label}
                     </td>
                     <td className="px-4 py-2.5 text-right font-mono text-sm font-medium tabular-nums text-foreground">
-                      {b.count}
+                      {formatNumber(locale, b.count)}
                     </td>
                   </tr>
                 ) : null,

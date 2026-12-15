@@ -7,7 +7,7 @@ import { PollStatusSummary } from "@/components/poll-status-summary";
 import { PublishButton } from "@/components/publish-button";
 import { StatusBadge } from "@/components/results";
 import { localizeFeaturedPoll } from "@/lib/featured-localized";
-import { localizedPath, loginPath, messages } from "@/lib/i18n";
+import { formatNumber, localizedPath, loginPath, messages } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { pollShareUrl, requestOrigin } from "@/lib/origin";
 import { listPollsByOwner, readTotals } from "@/lib/polls";
@@ -30,7 +30,7 @@ export default async function DashboardPage() {
           href={localizedPath(locale, "/dashboard/new")}
           className="btn-primary"
         >
-          <span aria-hidden>+</span> {t.newPoll}
+          {t.newPoll}
         </Link>
       </div>
       <Suspense fallback={<ListSkeleton label={t.loadingPolls} />}>
@@ -110,7 +110,7 @@ async function PollList() {
                 <span className="font-mono text-xs text-muted tabular-nums">
                   {total === undefined
                     ? `${p.options.length} ${t.optionsLower}`
-                    : `${total} ${total === 1 ? t.vote : t.votes}`}{" "}
+                    : `${formatNumber(locale, total)} ${total === 1 ? t.vote : t.votes}`}{" "}
                   · {t.created} {dateFormat.format(p.createdAt)}
                 </span>
               </Link>

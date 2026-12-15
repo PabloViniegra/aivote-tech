@@ -16,7 +16,7 @@ import {
   TotalAnnouncer,
 } from "@/components/results";
 import { ShareButton } from "@/components/share-button";
-import { localizedPath, messages } from "@/lib/i18n";
+import { formatNumber, localizedPath, messages } from "@/lib/i18n";
 import type { ActionState, PollOption, PollStatus } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
 
@@ -156,7 +156,7 @@ export function PollAdmin({
             <div className="flex flex-col gap-1 p-5">
               <dt className="eyebrow">{t.totalVotes}</dt>
               <dd className="text-4xl font-semibold tabular-nums">
-                {data.total}
+                {formatNumber(locale, data.total)}
                 <TotalAnnouncer total={data.total} />
               </dd>
             </div>

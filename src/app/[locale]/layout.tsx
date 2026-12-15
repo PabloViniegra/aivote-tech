@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Martian_Mono, Mona_Sans } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -26,6 +26,13 @@ const martianMono = Martian_Mono({
   display: "optional",
   preload: false,
 });
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
+};
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -86,7 +93,6 @@ export default async function RootLayout({
           <footer className="border-t border-border">
             <div className="mx-auto flex w-full max-w-wide flex-wrap items-center justify-between gap-2 px-6 py-6 text-sm text-muted">
               <Logo />
-              <p className="text-pretty">{t.tagline}</p>
               <Suspense
                 fallback={
                   <span

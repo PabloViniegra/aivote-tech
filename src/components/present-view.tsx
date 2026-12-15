@@ -20,7 +20,7 @@ import {
   StatusBadge,
   TotalAnnouncer,
 } from "@/components/results";
-import { localizedPath, messages } from "@/lib/i18n";
+import { formatNumber, localizedPath, messages } from "@/lib/i18n";
 import type { ActionState, PollOption, PollStatus } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
 
@@ -202,13 +202,14 @@ export function PresentView({
   const liveError = agg.kind === "error";
 
   return (
-    <div className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-background">
+    <div className="fixed inset-0 z-30 flex flex-col overflow-y-auto overscroll-contain bg-background">
       <div className="grid gap-3 border-b border-border px-[4vw] py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <div className="flex items-center gap-4">
           <StatusBadge status={status} total={data?.total} />
           {data && (
             <p className="font-mono text-lg tabular-nums">
-              {data.total} {data.total === 1 ? t.vote : t.votes}
+              {formatNumber(locale, data.total)}{" "}
+              {data.total === 1 ? t.vote : t.votes}
             </p>
           )}
           {data && <TotalAnnouncer total={data.total} />}

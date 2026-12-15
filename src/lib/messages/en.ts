@@ -8,7 +8,6 @@ export default {
   alreadyVoted: "You've already voted in this poll.",
   answerFeatured: "Try a poll",
   answers: "Answers",
-  askRoom: "Ask the room.",
   backToPoll: "Back to poll",
   beFirst: "No votes yet. Cast the first one.",
   cancel: "Cancel",
@@ -79,18 +78,16 @@ export default {
   hidePassword: "Hide password",
   home: "AIVote home",
   homeIntro:
-    "Run a live poll at your next talk or meetup. Share the link and watch the results as people vote.",
+    "Run a live poll at your next talk or meetup. People scan the QR code or open the link and vote from their phones.",
+  homeTitle: "Ask the audience a question and watch the votes arrive.",
   hour: "Hour",
   howDraftBody:
     "Write a question and add options. Your draft stays private until you publish it.",
-  howDraftTitle: "Write a question",
   howPresentBody:
     "Use presentation mode to show the question and QR code. The audience can scan it to vote from their phones.",
-  howPresentTitle: "Show the QR code",
   howTitle: "From draft to the big screen",
   howWatchBody:
-    "See the count and share of votes for each answer, plus how many votes came in each hour. Each verified account can vote once.",
-  howWatchTitle: "Follow the results",
+    "See the count and share of votes for each answer, plus how many votes came in each hour.",
   invalidCredential: "That email and password don't match.",
   invalidEmail: "Enter a valid email address.",
   invalidLanguage: "Choose a supported language.",
@@ -160,7 +157,6 @@ export default {
   pendingEmailLink: "Your email isn't confirmed yet. Use the link we sent to",
   pickOption: "Pick an option.",
   pickToVote: "Choose an answer to open the ballot.",
-  poll: "Poll",
   pollLimitReached:
     "You've reached the limit of drafts and open polls. Close or delete one to create another.",
   pollNotFound: "Poll not found.",
@@ -226,7 +222,6 @@ export default {
   statusDraft: "Not live yet. Publish to start collecting votes.",
   statusOpen: "Collecting votes. Results update live.",
   submitVote: "Submit vote",
-  tagline: "Live polls for developer talks, meetups and community sessions.",
   tie: "Tie",
   timeline: "Votes over time",
   tooManyAttempts: "Too many attempts. Wait a minute and try again.",
@@ -253,7 +248,6 @@ export default {
   votingOn: "You are voting on",
   waitingToOpen: "Waiting for the poll to open",
   wakeLockDenied: "This screen may dim while idle.",
-  watchAnswer: "See votes roll in.",
   weakPassword: "Choose a stronger password.",
   wrongAddress: "Wrong address?",
   youPicked: "You picked",

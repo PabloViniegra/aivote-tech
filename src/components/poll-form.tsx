@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   startTransition,
   useActionState,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -38,6 +39,17 @@ export function PollForm({ pollId, initial }: PollFormProps) {
   );
 
   const [publishing, setPublishing] = useState(false);
+  const [dirty, setDirty] = useState(false);
+
+  useEffect(() => {
+    if (!dirty || pending) return;
+
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+
+    window.addEventListener("beforeunload", warn);
+
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, pending]);
 
   const [questionLength, setQuestionLength] = useState(
     initial?.question.length ?? 0,
@@ -141,6 +153,7 @@ export function PollForm({ pollId, initial }: PollFormProps) {
             ?.focus();
       }}
       onInput={(e) => {
+        setDirty(true);
         setClientError(null);
         findDuplicates(e.currentTarget);
       }}
@@ -156,6 +169,7 @@ export function PollForm({ pollId, initial }: PollFormProps) {
           required
           maxLength={MAX_QUESTION}
           rows={2}
+          autoComplete="off"
           defaultValue={initial?.question}
           placeholder={t.exampleQuestion}
           onKeyDown={submitOnModEnter}
@@ -191,6 +205,7 @@ export function PollForm({ pollId, initial }: PollFormProps) {
               name="option"
               required={i < MIN_OPTIONS}
               maxLength={100}
+              autoComplete="off"
               defaultValue={initial?.labels[id]}
               aria-label={`${t.option} ${i + 1}`}
               aria-invalid={duplicates.includes(i) ? true : undefined}

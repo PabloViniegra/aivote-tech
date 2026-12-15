@@ -8,7 +8,6 @@ export default {
   alreadyVoted: "Ya has votado en esta encuesta.",
   answerFeatured: "Probar una encuesta",
   answers: "Respuestas",
-  askRoom: "Pregunta al público.",
   backToPoll: "Volver a la encuesta",
   beFirst: "Aún no hay votos. Sé la primera persona en votar.",
   cancel: "Cancelar",
@@ -81,18 +80,16 @@ export default {
   hidePassword: "Ocultar contraseña",
   home: "Inicio de AIVote",
   homeIntro:
-    "Haz una encuesta en directo en tu próxima charla o encuentro. Comparte el enlace y sigue el recuento mientras el público vota.",
+    "Lanza una encuesta en tu próxima charla o encuentro. El público escanea el código QR o abre el enlace y vota desde el móvil.",
+  homeTitle: "Haz una pregunta al público y mira llegar los votos.",
   hour: "Hora",
   howDraftBody:
     "Escribe la pregunta y añade las opciones. El borrador es privado hasta que publiques la encuesta.",
-  howDraftTitle: "Escribe la pregunta",
   howPresentBody:
     "Abre el modo presentación para mostrar la pregunta y el código QR. El público puede escanearlo y votar desde el móvil.",
-  howPresentTitle: "Muestra el código QR",
   howTitle: "Del borrador a la votación",
   howWatchBody:
-    "Consulta el recuento y el porcentaje de cada respuesta y cuántos votos llegan cada hora. Cada cuenta verificada puede votar una vez.",
-  howWatchTitle: "Sigue los resultados",
+    "Consulta el recuento y el porcentaje de cada respuesta y cuántos votos llegan cada hora.",
   invalidCredential: "El correo y la contraseña no coinciden.",
   invalidEmail: "Introduce una dirección de correo válida.",
   invalidLanguage: "Elige un idioma disponible.",
@@ -166,7 +163,6 @@ export default {
     "Tu correo aún no está confirmado. Usa el enlace que enviamos a",
   pickOption: "Elige una opción.",
   pickToVote: "Elige una respuesta para abrir la votación.",
-  poll: "Encuesta",
   pollLimitReached:
     "Has alcanzado el límite de borradores y encuestas abiertas. Cierra o borra una para crear otra.",
   pollNotFound: "No se ha encontrado la encuesta.",
@@ -236,7 +232,6 @@ export default {
   statusOpen:
     "La encuesta está abierta. Los resultados se actualizan en directo.",
   submitVote: "Enviar voto",
-  tagline: "Encuestas en directo para charlas, encuentros y sesiones técnicas.",
   tie: "Empate",
   timeline: "Evolución de los votos",
   tooManyAttempts:
@@ -265,7 +260,6 @@ export default {
   votingOn: "Vas a votar en",
   waitingToOpen: "Esperando a que se abra la encuesta",
   wakeLockDenied: "Esta pantalla puede atenuarse si no hay actividad.",
-  watchAnswer: "Sigue el recuento.",
   weakPassword: "Elige una contraseña más segura.",
   wrongAddress: "¿La dirección es incorrecta?",
   youPicked: "Has elegido",

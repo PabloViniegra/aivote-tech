@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLocale } from "@/components/locale-provider";
 import { StatusBadge } from "@/components/results";
-import { localizedPath, messages } from "@/lib/i18n";
+import { formatNumber, localizedPath, messages } from "@/lib/i18n";
 import { useAggregate } from "@/lib/use-aggregate";
 
 export function FeaturedPollRow({
@@ -37,7 +37,7 @@ export function FeaturedPollRow({
         {data && data.status !== "open" && <StatusBadge status={data.status} />}
         <span className="min-w-[10ch] font-mono text-xs tabular-nums lg:text-right">
           {data ? (
-            `${data.total} ${data.total === 1 ? t.vote : t.votes}`
+            `${formatNumber(locale, data.total)} ${data.total === 1 ? t.vote : t.votes}`
           ) : agg.kind === "loading" ? (
             <span
               aria-hidden
@@ -46,12 +46,6 @@ export function FeaturedPollRow({
           ) : (
             <span aria-hidden>—</span>
           )}
-        </span>
-        <span
-          aria-hidden
-          className="ms-auto transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none lg:ms-0"
-        >
-          →
         </span>
       </span>
     </Link>

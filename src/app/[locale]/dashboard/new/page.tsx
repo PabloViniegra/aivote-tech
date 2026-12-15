@@ -26,7 +26,7 @@ export default async function NewPollPage({
           href={localizedPath(locale, "/dashboard")}
           className="inline-flex items-center self-start text-sm text-muted hover:text-foreground pointer-coarse:min-h-11"
         >
-          ← {t.myPolls}
+          {t.myPolls}
         </Link>
         <h1 className="text-3xl font-semibold tracking-tight">
           {t.newQuestion}

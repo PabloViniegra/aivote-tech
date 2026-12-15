@@ -7,8 +7,14 @@ import {
   type LanguagePreference,
 } from "@/components/language-form";
 import { PasswordResetButton } from "@/components/password-reset-button";
-import { PollStatusSummary } from "@/components/poll-status-summary";
-import { type Locale, localizedPath, loginPath, messages } from "@/lib/i18n";
+import { pollStatusItems } from "@/components/poll-status-summary";
+import {
+  formatNumber,
+  type Locale,
+  localizedPath,
+  loginPath,
+  messages,
+} from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { countPollsByStatus } from "@/lib/polls";
 import { readPreferredLocale } from "@/lib/profile";
@@ -125,7 +131,14 @@ async function ProfileDetails({
             )}
           </div>
           {hasPolls ? (
-            <PollStatusSummary locale={locale} counts={pollCounts} />
+            <p className="text-muted tabular-nums">
+              {pollStatusItems(t)
+                .map(
+                  ({ status, label }) =>
+                    `${label}: ${formatNumber(locale, pollCounts.get(status) ?? 0)}`,
+                )
+                .join(" · ")}
+            </p>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-control border border-dashed border-border px-5 py-4">
               <p className="text-muted">{t.noPolls}</p>

@@ -59,6 +59,8 @@
 html {
   scroll-padding-top: 6rem;
   scrollbar-gutter: stable;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -68,14 +70,15 @@ body {
   font-family: var(--font-sans);
 }
 
-@media screen and (forced-colors: none) {
+/* Sized to the gutter beside the 68rem container so the marks never sit under content. */
+@media screen and (forced-colors: none) and (min-width: 84rem) {
   body::before,
   body::after {
     content: "";
     position: fixed;
     z-index: -1;
     pointer-events: none;
-    width: clamp(12rem, 24vw, 20rem);
+    width: min(20rem, calc((100vw - 68rem) / 2));
     aspect-ratio: 1;
     background: var(--foreground);
     mask: url("/tallies.svg") center / contain no-repeat;
@@ -91,13 +94,6 @@ body {
     bottom: 0;
     left: 0;
     rotate: 180deg;
-  }
-
-  @media (max-width: 68rem) {
-    body::before,
-    body::after {
-      opacity: 0.12;
-    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

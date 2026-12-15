@@ -26,6 +26,15 @@ export function messages(locale: Locale) {
   return dictionaries[locale];
 }
 
+const numberFormats: Record<Locale, Intl.NumberFormat> = {
+  en: new Intl.NumberFormat("en"),
+  es: new Intl.NumberFormat("es"),
+};
+
+export function formatNumber(locale: Locale, value: number) {
+  return numberFormats[locale].format(value);
+}
+
 export function localizedPath(locale: Locale, path: string) {
   const unprefixed = path.replace(/^\/(en|es)(?=\/|[?#]|$)/, "");
 

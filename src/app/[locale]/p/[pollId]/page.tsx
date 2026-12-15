@@ -72,7 +72,6 @@ async function PublicPoll({
   searchParams,
 }: Pick<PageProps<"/[locale]/p/[pollId]">, "params" | "searchParams">) {
   const locale = await getLocale();
-  const t = messages(locale);
   const { pollId } = await params;
   // Warms the cached session check in parallel with the poll read without spending a vote lookup on missing or draft polls.
   void getSessionUser();
@@ -90,10 +89,7 @@ async function PublicPoll({
 
   return (
     <article className="flex flex-col gap-10">
-      <header className="flex flex-col gap-3">
-        <span className="eyebrow">
-          {t.poll} · {poll.options.length} {t.optionsLower}
-        </span>
+      <header>
         <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
           {poll.question}
         </h1>

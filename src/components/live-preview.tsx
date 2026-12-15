@@ -6,7 +6,7 @@ import { useLocale } from "@/components/locale-provider";
 import { OptionIcon } from "@/components/option-icon";
 import { LETTERS, OptionsSkeleton } from "@/components/option-letters";
 import { Distribution, StatusBadge } from "@/components/results";
-import { localizedPath, messages } from "@/lib/i18n";
+import { formatNumber, localizedPath, messages } from "@/lib/i18n";
 import type { Aggregate, PollOption } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
 
@@ -114,7 +114,7 @@ export function LivePreview({
                   {LETTERS[i]}
                 </span>
                 {option.icon && <OptionIcon src={option.icon} />}
-                <span>{option.label}</span>
+                <span className="min-w-0 wrap-break-word">{option.label}</span>
               </>
             );
 
@@ -148,7 +148,7 @@ export function LivePreview({
         ) : (
           <p className="min-h-5 font-mono text-xs tabular-nums">
             {data
-              ? `${data.total} ${data.total === 1 ? t.vote : t.votes}${data.status === "open" ? ` ${t.soFar}` : ""}`
+              ? `${formatNumber(locale, data.total)} ${data.total === 1 ? t.vote : t.votes}${data.status === "open" ? ` ${t.soFar}` : ""}`
               : null}
           </p>
         )}

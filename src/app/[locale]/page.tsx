@@ -52,11 +52,8 @@ export default async function Home() {
       />
       <section className="grid items-start gap-10 lg:grid-cols-2 lg:gap-12">
         <div className="flex min-w-0 flex-col gap-6 lg:pt-8">
-          <h1 className="text-[clamp(2.4rem,5.25vw,3.75rem)] leading-[1.04] font-bold tracking-[-0.035em] text-balance">
-            <span className="block">{t.askRoom}</span>
-            <span className="block font-medium text-muted">
-              {t.watchAnswer}
-            </span>
+          <h1 className="text-4xl leading-[1.05] font-semibold tracking-[-0.025em] text-balance sm:text-6xl">
+            {t.homeTitle}
           </h1>
           <p className="max-w-lg text-lg text-pretty text-muted">
             {t.homeIntro}
@@ -118,29 +115,19 @@ export default async function Home() {
           >
             {t.howTitle}
           </h2>
-          <ol className="flex flex-col divide-y divide-border border-y border-border">
-            {[
-              [t.howDraftTitle, t.howDraftBody],
-              [t.howPresentTitle, t.howPresentBody],
-              [t.howWatchTitle, t.howWatchBody],
-            ].map(([title, body]) => (
-              <li
-                key={title}
-                className="grid gap-2 py-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-8"
-              >
-                <h3 className="font-medium">{title}</h3>
-                <p className="max-w-prose text-pretty text-muted">{body}</p>
+          <ol className="flex max-w-prose list-decimal flex-col gap-3 ps-5 text-pretty text-muted marker:font-mono marker:text-sm">
+            {[t.howDraftBody, t.howPresentBody, t.howWatchBody].map((body) => (
+              <li key={body} className="ps-2">
+                {body}
               </li>
             ))}
           </ol>
-          <div className="flex flex-col items-start gap-3">
-            <Link href={createHref} className="btn-primary px-6 py-2.5">
-              {t.createPoll}
-            </Link>
-            <Suspense fallback={<CreateHint locale={locale} />}>
-              <SessionCreateHint locale={locale} />
-            </Suspense>
-          </div>
+          <Link
+            href={createHref}
+            className="btn-primary self-start px-6 py-2.5"
+          >
+            {t.createPoll}
+          </Link>
         </div>
         <Suspense fallback={<ScanPanelFrame locale={locale} />}>
           <ScanPanel pollId={spotlight.id} locale={locale} />

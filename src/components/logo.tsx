@@ -40,7 +40,9 @@ export function Logo({ compact = false }: { compact?: boolean }) {
           strokeDasharray="1"
         />
       </svg>
-      <span className={compact ? "max-sm:sr-only" : undefined}>AIVote</span>
+      <span translate="no" className={compact ? "max-sm:sr-only" : undefined}>
+        AIVote
+      </span>
     </span>
   );
 }

@@ -19,7 +19,7 @@ import {
   StatusBadge,
   TotalAnnouncer,
 } from "@/components/results";
-import { localizedPath, loginPath, messages } from "@/lib/i18n";
+import { formatNumber, localizedPath, loginPath, messages } from "@/lib/i18n";
 import type { Aggregate, PollOption } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
 import { resolveVoteShortcutIndex } from "@/lib/vote-shortcuts";
@@ -200,7 +200,9 @@ export function VotePoll({
                   {LETTERS[i]}
                 </span>
                 {o.icon && <OptionIcon src={o.icon} />}
-                <span className="flex-1">{o.label}</span>
+                <span className="min-w-0 flex-1 wrap-break-word">
+                  {o.label}
+                </span>
               </label>
             ))}
             <p
@@ -213,7 +215,7 @@ export function VotePoll({
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="submit"
-              disabled={pending || !selected}
+              disabled={pending}
               className="btn-primary px-6"
             >
               <ButtonLabel
@@ -286,7 +288,8 @@ export function VotePoll({
               {t.results}
             </h2>
             <p className="min-h-7 text-lg font-semibold tabular-nums">
-              {data && `${data.total} ${data.total === 1 ? t.vote : t.votes}`}
+              {data &&
+                `${formatNumber(locale, data.total)} ${data.total === 1 ? t.vote : t.votes}`}
             </p>
           </div>
           <StatusBadge status={status} total={data?.total} />
