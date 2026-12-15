@@ -15,6 +15,7 @@ import {
   Timeline,
   TotalAnnouncer,
 } from "@/components/results";
+import { ShareButton } from "@/components/share-button";
 import { localizedPath, messages } from "@/lib/i18n";
 import type { ActionState, PollOption, PollStatus } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
@@ -343,6 +344,7 @@ function ShareLink({
         {draft && <p className="text-sm text-muted">{t.draftShareHint}</p>}
         <div className="flex flex-wrap gap-2">
           <CopyLinkButton url={shareUrl} />
+          <ShareButton url={shareUrl} />
           <Link
             href={localizedPath(locale, `/dashboard/${pollId}/present`)}
             className="btn-secondary text-sm"

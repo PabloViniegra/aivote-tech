@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import { closePoll, publishPoll } from "@/app/actions/polls";
 import { ButtonLabel } from "@/components/button-label";
 import { useLocale } from "@/components/locale-provider";
@@ -19,6 +25,60 @@ import type { ActionState, PollOption, PollStatus } from "@/lib/types";
 import { useAggregate } from "@/lib/use-aggregate";
 
 const focusOnMount = (el: HTMLElement | null) => el?.focus();
+
+const subscribeFullscreen = (onChange: () => void) => {
+  document.addEventListener("fullscreenchange", onChange);
+
+  return () => document.removeEventListener("fullscreenchange", onChange);
+};
+
+// A projected stage sits idle between votes; keep the screen from dimming while it is visible.
+function useWakeLock() {
+  const [denied, setDenied] = useState(false);
+
+  useEffect(() => {
+    if (!("wakeLock" in navigator)) return;
+
+    let sentinel: WakeLockSentinel | null = null;
+    let pending = false;
+    let active = true;
+
+    const request = async () => {
+      // A quick hide/show can fire while a request is in flight; a second lock would never be released.
+      if (document.visibilityState !== "visible" || sentinel || pending) return;
+
+      pending = true;
+
+      try {
+        const lock = await navigator.wakeLock.request("screen");
+
+        if (!active) return void lock.release();
+
+        sentinel = lock;
+        setDenied(false);
+        lock.addEventListener("release", () => {
+          sentinel = null;
+        });
+      } catch {
+        // Battery saver or a permissions policy can refuse the lock; the presenter should know the screen may dim.
+        if (active) setDenied(true);
+      } finally {
+        pending = false;
+      }
+    };
+
+    request();
+    document.addEventListener("visibilitychange", request);
+
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", request);
+      sentinel?.release();
+    };
+  }, []);
+
+  return denied;
+}
 
 export function PresentView({
   pollId,
@@ -43,6 +103,43 @@ export function PresentView({
   const [pending, startTransition] = useTransition();
   const returnFocus = useRef(false);
   const exitRef = useRef<HTMLAnchorElement>(null);
+
+  const fullscreenEnabled = useSyncExternalStore(
+    subscribeFullscreen,
+    () => document.fullscreenEnabled,
+    () => false,
+  );
+
+  const fullscreen = useSyncExternalStore(
+    subscribeFullscreen,
+    () => document.fullscreenElement !== null,
+    () => false,
+  );
+
+  const wakeLockDenied = useWakeLock();
+  const [fullscreenFailed, setFullscreenFailed] = useState(false);
+
+  const toggleFullscreen = async () => {
+    setFullscreenFailed(false);
+
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      setFullscreenFailed(true);
+    }
+  };
+
+  // Fullscreen belongs to the document, so it would outlive the stage after client navigation.
+  useEffect(
+    () => () => {
+      if (!document.fullscreenElement) return;
+
+      // Fullscreen can end on its own between the check and the call; that rejection is harmless.
+      document.exitFullscreen().catch(console.warn);
+    },
+    [],
+  );
 
   const cancelConfirm = () => {
     returnFocus.current = true;
@@ -117,6 +214,14 @@ export function PresentView({
           {data && <TotalAnnouncer total={data.total} />}
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          {wakeLockDenied && (
+            <p className="text-sm text-muted">{t.wakeLockDenied}</p>
+          )}
+          {fullscreenFailed && (
+            <p role="alert" className="text-sm text-alert">
+              {t.fullscreenFailed}
+            </p>
+          )}
           {result && !result.ok && (
             <p role="alert" className="text-sm text-alert">
               {result.message}
@@ -175,6 +280,16 @@ export function PresentView({
                 {t.close}
               </button>
             ))}
+          {fullscreenEnabled && (
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-pressed={fullscreen}
+              className="btn-secondary text-sm"
+            >
+              {t.fullscreen}
+            </button>
+          )}
           <Link ref={exitRef} href={back} className="btn-secondary text-sm">
             {t.exitPresent}
             <kbd className="font-mono text-xs text-muted">Esc</kbd>
